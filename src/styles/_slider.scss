@@ -1,0 +1,31 @@
+// Sliders (src/components/slider.js) : défilement natif horizontal.
+.is-slider {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  > * {
+    scroll-snap-align: start;
+  }
+}
+
+[data-slider-prev],
+[data-slider-next] {
+  &[aria-disabled="true"] {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+// Tout tient à l'écran : pas de boutons
+[data-slider].is-static {
+  [data-slider-prev],
+  [data-slider-next] {
+    display: none;
+  }
+}

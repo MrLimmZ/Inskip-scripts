@@ -1,0 +1,43 @@
+// src/styles/_a11y.scss — accessibilité : focus visible, lien d'évitement, mouvement réduit.
+
+// Contour de focus au clavier seulement (pas au clic souris).
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+// Cibles focusées par le script (ancres, lien d'évitement) : pas de contour.
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+// Lien « Aller au contenu » : caché hors écran, visible quand il a le focus.
+.skip-link {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 10000;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.5rem;
+  background: #000;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+
+  &:focus {
+    transform: none;
+  }
+}
+
+// Mouvement réduit : coupe transitions et animations CSS (interactions Webflow comprises).
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

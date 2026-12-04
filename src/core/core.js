@@ -6,7 +6,7 @@ import { prefersReducedMotion } from "../utils/motion.js";
 const SMOOTH_SCROLL_ENABLED = false;
 
 // Élément fixe en haut de page dont on tient compte pour le scroll vers une ancre.
-const NAV_SELECTOR = ".nav_fixed";
+const NAV_SELECTOR = "[data-header]";
 
 const ANCHOR_DURATION = 2; // secondes
 const HASH_LOAD_DELAY = 400; // ms avant le scroll animé à l'arrivée avec un #hash
@@ -46,6 +46,21 @@ function scrollToHash(hash, { instant = false } = {}) {
   return true;
 }
 
+// Accessibilité : le focus clavier suit le scroll vers l'ancre (lecteurs d'écran,
+// lien d'évitement). La cible devient focusable par script si elle ne l'est pas.
+function focusTarget(hash) {
+  let target = null;
+  try {
+    target = document.querySelector(hash);
+  } catch (e) {
+    return;
+  }
+  if (!target) return;
+  const focusable = target.matches("a[href], button, input, select, textarea, [tabindex]");
+  if (!focusable) target.setAttribute("tabindex", "-1");
+  target.focus({ preventScroll: true });
+}
+
 function initAnchors() {
   // Phase de capture : passe avant le gestionnaire d'ancres de Webflow.
   document.addEventListener(
@@ -60,6 +75,7 @@ function initAnchors() {
         e.preventDefault();
         e.stopPropagation();
         history.pushState(null, "", url.hash);
+        focusTarget(url.hash);
       }
     },
     true,

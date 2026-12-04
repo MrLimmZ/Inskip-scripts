@@ -1,0 +1,81 @@
+// src/components/marquee.js — bandes qui défilent en boucle (logos clients, chiffres clés).
+//
+// STRUCTURE (attributs à poser dans Webflow) :
+//   [data-marquee]                 conteneur (masque ce qui dépasse)
+//     [data-marquee-track]         rangée à faire défiler (souvent la liste CMS)
+// Le contenu est dupliqué (copies cachées aux lecteurs d'écran) puis la rangée
+// glisse d'une copie, en boucle. Pause au survol et hors écran.
+//
+// OPTIONS :
+//   data-marquee-reverse           sens inverse (sur le conteneur ou la rangée)
+//   data-marquee-speed="40"        vitesse en px/s
+// Pas d'animation si prefers-reduced-motion (la rangée reste fixe).
+
+import { prefersReducedMotion } from "../utils/motion.js";
+
+function setupMarquee(wrap) {
+  const track = wrap.querySelector("[data-marquee-track]");
+  if (!track || !track.children.length) return;
+  if (prefersReducedMotion()) return;
+
+  const reverse = wrap.hasAttribute("data-marquee-reverse") || track.hasAttribute("data-marquee-reverse");
+  const speed = parseFloat(wrap.getAttribute("data-marquee-speed")) || 40;
+  const originals = [...track.children];
+  let animation = null;
+  let clones = [];
+
+  wrap.classList.add("is-marquee");
+
+  function build() {
+    if (animation) animation.cancel();
+    clones.forEach((c) => c.remove());
+    clones = [];
+
+    // Copies jusqu'à couvrir au moins deux fois la largeur visible.
+    const addCopy = () =>
+      originals.forEach((el) => {
+        const copy = el.cloneNode(true);
+        copy.setAttribute("aria-hidden", "true");
+        copy.querySelectorAll("a, button, [tabindex]").forEach((f) => f.setAttribute("tabindex", "-1"));
+        track.appendChild(copy);
+        clones.push(copy);
+      });
+    addCopy();
+    const period = clones[0].offsetLeft - originals[0].offsetLeft;
+    if (period <= 0) return;
+    while (track.scrollWidth < wrap.clientWidth + period * 2 && clones.length < originals.length * 8) addCopy();
+
+    animation = track.animate(
+      [{ transform: "translate3d(0, 0, 0)" }, { transform: `translate3d(${-period}px, 0, 0)` }],
+      { duration: (period / speed) * 1000, iterations: Infinity, direction: reverse ? "reverse" : "normal" },
+    );
+  }
+
+  build();
+
+  wrap.addEventListener("pointerenter", () => animation && animation.pause());
+  wrap.addEventListener("pointerleave", () => animation && animation.play());
+
+  if (typeof IntersectionObserver !== "undefined") {
+    new IntersectionObserver(([entry]) => {
+      if (!animation) return;
+      if (entry.isIntersecting) animation.play();
+      else animation.pause();
+    }).observe(wrap);
+  }
+
+  let timer = null;
+  let lastWidth = wrap.clientWidth;
+  window.addEventListener("resize", () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (wrap.clientWidth === lastWidth) return;
+      lastWidth = wrap.clientWidth;
+      build();
+    }, 200);
+  });
+}
+
+export function initMarquees(root = document) {
+  root.querySelectorAll("[data-marquee]").forEach(setupMarquee);
+}

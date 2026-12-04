@@ -1,0 +1,10 @@
+// Bandes qui défilent (src/components/marquee.js)
+.is-marquee {
+  overflow: hidden;
+
+  [data-marquee-track] {
+    flex-wrap: nowrap;
+    width: max-content;
+    will-change: transform;
+  }
+}

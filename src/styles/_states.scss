@@ -1,0 +1,19 @@
+// États posés par le JS que le Designer ne sait pas décrire
+// (filtres, « afficher plus », menus de filtres, éléments masqués).
+
+// Éléments écartés par un filtre ou en attente d'« Afficher plus »
+.is-filtered-out,
+.is-more-hidden,
+.is-hidden {
+  display: none !important;
+}
+
+// Menu déroulant d'un filtre ouvert (src/components/filters.js)
+[data-filter-panel].is-open {
+  display: block !important;
+}
+
+// Mot d'un titre animé (src/animations/text-reveal.js)
+.text-reveal-word {
+  display: inline;
+}
