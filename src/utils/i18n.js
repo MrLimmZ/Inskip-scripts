@@ -14,8 +14,8 @@ const LOCALES = {
 
 const DICT = {
   fr: {
-    "menu.open": "Menu",
-    "menu.close": "Fermer",
+    "menu.open": "Ouvrir le menu",
+    "menu.close": "Fermer le menu",
     "slider.prev": "Précédent",
     "slider.next": "Suivant",
     "share.linkedin": "Partager sur LinkedIn",
@@ -31,8 +31,8 @@ const DICT = {
     "crumb.equipe": "Notre équipe",
   },
   en: {
-    "menu.open": "Menu",
-    "menu.close": "Close",
+    "menu.open": "Open menu",
+    "menu.close": "Close menu",
     "slider.prev": "Previous",
     "slider.next": "Next",
     "share.linkedin": "Share on LinkedIn",

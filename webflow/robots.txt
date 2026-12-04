@@ -1,0 +1,39 @@
+# robots.txt — www.inskip.fr
+# À coller dans Webflow : Site settings → SEO → Indexing → robots.txt
+# Tout le site est ouvert aux moteurs de recherche et aux moteurs IA.
+
+User-agent: *
+Allow: /
+
+# Moteurs IA : autorisés explicitement (visibilité dans ChatGPT, Claude, Perplexity, Gemini, Apple)
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+Sitemap: https://www.inskip.fr/sitemap.xml

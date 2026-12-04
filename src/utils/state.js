@@ -45,8 +45,12 @@ export function asButton(el, onActivate) {
     onActivate(e);
   });
   if (el.tagName !== "BUTTON") {
+    // Focusable au clavier même sans href.
+    if (!el.hasAttribute("href") && !el.hasAttribute("tabindex")) el.setAttribute("tabindex", "0");
     el.addEventListener("keydown", (e) => {
-      if (e.key === " " || e.key === "Spacebar") {
+      // Espace toujours ; Entrée seulement sans href (un lien avec href déclenche déjà le clic).
+      const enter = e.key === "Enter" && !el.hasAttribute("href");
+      if (e.key === " " || e.key === "Spacebar" || enter) {
         e.preventDefault();
         onActivate(e);
       }

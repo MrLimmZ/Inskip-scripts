@@ -15,9 +15,21 @@
 //       [data-secteur-offre][data-mission="slug-mission"]
 //     [data-tab-panel][data-mission="slug-mission"]
 //       [data-secteur-offres-slot]
+//   Méga-menu Missions (header) :
+//     [data-mega-offers-source]
+//       [data-mission="slug-mission"]
+//     [data-mega-detail="slug-mission"]
+//       [data-mega-offers]
 // À lancer AVANT initTabs (les panneaux sont mesurés une fois remplis).
 
 const RULES = [
+  {
+    source: "[data-mega-offers-source]",
+    item: "[data-mission]",
+    panel: (slug) => `[data-mega-detail="${slug}"]`,
+    slot: "[data-mega-offers]",
+    scope: "[data-mega-panel]",
+  },
   {
     source: "[data-mission-offers-source]",
     item: "[data-mission]",
@@ -35,7 +47,8 @@ const RULES = [
 export function initTabOffers(root = document) {
   RULES.forEach((rule) => {
     root.querySelectorAll(rule.source).forEach((source) => {
-      const scope = source.closest("[data-tabs]") || source.closest("section") || root;
+      const scope =
+        (rule.scope && source.closest(rule.scope)) || source.closest("[data-tabs]") || source.closest("section") || root;
       source.querySelectorAll(rule.item).forEach((item) => {
         const slug = item.getAttribute("data-mission");
         if (!slug) return;

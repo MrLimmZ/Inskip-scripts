@@ -1,0 +1,93 @@
+# INSKIP
+
+> INSKIP est un cabinet de conseil en stratégie et innovation fondé sur un modèle d’entrepreneurs-consultants. Depuis 2017, il conçoit et pilote des incubateurs, des accélérateurs et des programmes d’intrapreneuriat pour les grands groupes et les institutions publiques, et accompagne entreprises, startups et investisseurs de la stratégie à l’exécution. Bureaux à Paris, Casablanca (INSKIP Africa) et Dubaï.
+
+INSKIP intervient sur six missions : innovation, stratégie, stratégie financière, marketing & growth, data & IA, recherche & développement. Ses entrepreneurs en résidence font équipe avec les porteurs de projet, selon une méthodologie lean, et transmettent les compétences aux équipes clientes.
+
+- Bureau de Paris : 44 rue La Fayette, 75009 Paris, France. Grands groupes, ETI et acteurs publics français (VINCI, Bouygues, EDF, Safran, Bpifrance, Caisse des Dépôts, Région Île-de-France, Métropole du Grand Paris). Coaching des startups deeptech du programme X-Up de l’École polytechnique depuis 2020.
+- INSKIP Africa, Casablanca : 179, angle boulevard de Londres, 20250 Casablanca, Maroc. Institutions publiques, banques de développement, grands groupes et entreprises innovantes au Maroc et en Afrique (Groupe de la Banque mondiale, AFD, Bank Al-Maghrib, Tamwilcom, Attijariwafa bank, UM6P, Technopark). Création du programme 212 Founders.
+- Bureau de Dubaï : Sheikh Zayed Road, Dubaï, Émirats arabes unis. Projets aux Émirats arabes unis et au Moyen-Orient.
+- INSKIP Sales : branche commerciale basée à Paris, qui forme les équipes de vente des startups, scale-ups et grands comptes (organisme de formation certifié Qualiopi).
+- Contact : contact@inskip.fr
+
+## Missions
+
+- [Innovation](https://www.inskip.fr/missions/innovation): programmes d’innovation, nouveaux business et venture building, de l’idée au passage à l’échelle.
+- [Stratégie](https://www.inskip.fr/missions/strategie): conseil en stratégie et transformation, relais de croissance organique, par l’innovation ou par croissance externe.
+- [Stratégie financière](https://www.inskip.fr/missions/strategie-financiere): stratégie de financement, levée de fonds Seed et Série A, fonds corporate, due diligence, spin-off et cession.
+- [Marketing & Growth](https://www.inskip.fr/missions/marketing-growth): go-to-market, product-market fit, prospection et formation des équipes de vente.
+- [Data & IA](https://www.inskip.fr/missions/data-ia): cas d’usage de l’intelligence artificielle, formation des équipes et déploiement des outils.
+- [Recherche & développement](https://www.inskip.fr/missions/recherche-developpement): stratégies de recherche et d’innovation, écosystèmes d’innovation et prospective.
+- [Toutes les missions](https://www.inskip.fr/missions)
+
+## Offres
+
+- [Innovation program](https://www.inskip.fr/offres/innovation-program): création et pilotage d’incubateurs, d’accélérateurs et de programmes d’innovation.
+- [New business](https://www.inskip.fr/offres/new-business): conception et déploiement de nouveaux business, relais de croissance.
+- [Project coaching](https://www.inskip.fr/offres/project-coaching): accompagnement d’intrapreneurs et d’entrepreneurs, de l’idée au lancement.
+- [Venture building & spin-off](https://www.inskip.fr/offres/venture-building-spin-off): création de nouvelles ventures, excubation, spin-off ou cession.
+- [Strategic transformation](https://www.inskip.fr/offres/strategic-transformation): anticiper les transformations d’un secteur et redéfinir la feuille de route.
+- [New markets & growth](https://www.inskip.fr/offres/new-markets-growth): identification de nouveaux marchés et de relais de croissance.
+- [Make or Buy](https://www.inskip.fr/offres/make-or-buy): décider entre développer, acheter ou s’associer.
+- [Strategic alliances](https://www.inskip.fr/offres/strategic-alliances): joint ventures, partenariats avec des startups, du POC au passage à l’échelle.
+- [Financial structuring](https://www.inskip.fr/offres/financial-structuring): stratégies de financement complexes, dilutives ou non dilutives.
+- [Public & private financing](https://www.inskip.fr/offres/public-private-financing): levée de fonds et mobilisation des financements publics et privés.
+- [CVC & M&A](https://www.inskip.fr/offres/cvc-m-a): fonds corporate de capital-risque et opérations de croissance externe.
+- [Due Diligence](https://www.inskip.fr/offres/due-diligence): évaluation d’une cible, d’un projet ou d’une activité avant décision.
+- [Post-Merger Integration](https://www.inskip.fr/offres/post-merger-integration): intégration après une acquisition.
+- [Go-to-market](https://www.inskip.fr/offres/go-to-market): lancement d’une offre et recherche du product-market fit.
+- [Bootcamp INSKIP Sales](https://www.inskip.fr/offres/bootcamp-sales): deux jours de formation commerciale sur les vrais comptes des équipes.
+- [Sales acceleration](https://www.inskip.fr/offres/sales-acceleration): accélération des ventes, formation ou externalisation commerciale B2B.
+- [Prospection & CRM](https://www.inskip.fr/offres/prospection-crm): structuration de la prospection et du CRM.
+- [IA Catalyst](https://www.inskip.fr/offres/ia-catalyst): identification et priorisation des cas d’usage de l’IA.
+- [IA Fellowship](https://www.inskip.fr/offres/ia-fellowship): montée en compétences des équipes sur l’IA, en cohorte.
+- [IA Bootcamp](https://www.inskip.fr/offres/ia-bootcamp): formation intensive à l’IA par la pratique.
+- [Squads & déploiement](https://www.inskip.fr/offres/squads-deploiement): déploiement des solutions d’IA dans les métiers, à l’échelle.
+- [Formation et training des équipes](https://www.inskip.fr/offres/formation-training-equipes): formation à l’entrepreneuriat et à l’intrapreneuriat par des entrepreneurs.
+- [AI & Applications](https://www.inskip.fr/offres/ai-applications): applications INSKIP pour repérer, piloter et financer les projets, et INSKIP Academy.
+- [R&I strategy](https://www.inskip.fr/offres/r-i-strategy): définition et déploiement de stratégies de recherche et d’innovation.
+- [Innovation ecosystem](https://www.inskip.fr/offres/innovation-ecosystem): structuration et animation d’écosystèmes d’innovation.
+- [Prospective & foresight](https://www.inskip.fr/offres/prospective-foresight): anticiper les futurs possibles d’une organisation.
+
+## Secteurs
+
+- [Construction & Immobilier](https://www.inskip.fr/secteurs/construction-immobilier)
+- [Énergie & Utilities](https://www.inskip.fr/secteurs/energie-utilities)
+- [Transport & Mobilité](https://www.inskip.fr/secteurs/transport-mobilite)
+- [Santé & Life Sciences](https://www.inskip.fr/secteurs/sante-life-sciences)
+- [Luxe & Cosmétique](https://www.inskip.fr/secteurs/luxe-cosmetique)
+- [Banque & Assurance](https://www.inskip.fr/secteurs/banque-assurance)
+- [Secteur Public & Institutions](https://www.inskip.fr/secteurs/secteur-public-institutions)
+- [Collectivités & Opérateurs Territoriaux](https://www.inskip.fr/secteurs/collectivites-operateurs-territoriaux)
+- [Aéronautique & Défense](https://www.inskip.fr/secteurs/aeronautique-defense)
+
+## Études de cas phares
+
+- [Créer une stratégie d’innovation et la décliner opérationnellement (Leonard, groupe VINCI)](https://www.inskip.fr/clients/leonard)
+- [Accompagner les intrapreneurs du Groupe EDF](https://www.inskip.fr/clients/edf)
+- [Créer des relais de croissance par de nouvelles activités (TotalEnergies)](https://www.inskip.fr/clients/totalenergies)
+- [Création du Smart Incubateur pour le Conseil régional d’Île-de-France](https://www.inskip.fr/clients/smart-incubateur-region-ile-de-france)
+- [Création d’un programme d’accompagnement et d’investissement en Seed et en Série A (Caisse de Dépôt et de Gestion)](https://www.inskip.fr/clients/caisse-de-depot-et-de-gestion)
+- [Création d’un Venture Builder pour l’OCP](https://www.inskip.fr/clients/ocp-innovx)
+- [Toutes les études de cas](https://www.inskip.fr/clients)
+
+## Ressources
+
+- [INSKIP Sales : former votre équipe plutôt que déléguer votre prospection](https://www.inskip.fr/blog/inskip-sales-former-votre-equipe-plutot-que-deleguer-votre-prospection)
+- [Développement de l’agridigital au Maroc](https://www.inskip.fr/blog/agri-digital-maroc)
+- [Révolution numérique dans l’assurance : l’ACAPS et INSKIP en première ligne](https://www.inskip.fr/blog/acaps-inskip-assurtech)
+- [Comment opérer un Corporate Startup Accelerator au service de la stratégie d’un groupe ?](https://www.inskip.fr/blog/comment-operer-un-corporate-startup-accelerator-au-service-de-la-strategie-dun-groupe)
+- [INSKIP dresse le bilan de ses 5 premières années au Maroc](https://www.inskip.fr/blog/inskip-dresse-le-bilan-de-ses-5-premieres-annees-au-maroc)
+- [France 2030 : Maxime Guillaud décrypte le plan de financement](https://www.inskip.fr/blog/france-2030-analyse-maxime-guillaud)
+- [Toutes les ressources](https://www.inskip.fr/blog)
+
+## Contact
+
+- [Contact](https://www.inskip.fr/contact): formulaire, téléphones et adresses des bureaux de Paris, Casablanca et Dubaï.
+- [Notre équipe](https://www.inskip.fr/equipe): les entrepreneurs-consultants d’INSKIP.
+- [Nous rejoindre](https://www.inskip.fr/nous-rejoindre): carrières et stages.
+
+## Optional
+
+- [Mentions légales](https://www.inskip.fr/legal)
+- [Politique de confidentialité](https://www.inskip.fr/politique-confidentialite)

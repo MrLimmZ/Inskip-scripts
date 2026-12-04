@@ -41,3 +41,9 @@
     scroll-behavior: auto !important;
   }
 }
+
+// Menu mobile ouvert : la page derrière ne défile plus.
+html.is-menu-open,
+html.is-menu-open body {
+  overflow: hidden;
+}

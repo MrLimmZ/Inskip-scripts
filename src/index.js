@@ -25,6 +25,7 @@ import { initOfficeLists } from "./components/office-list.js";
 import { initShare } from "./components/share.js";
 import { initTextReveal } from "./animations/text-reveal.js";
 import { initSkipLink } from "./components/skip-link.js";
+import { initHeaderMenu } from "./components/header-menu.js";
 import { initSchema } from "./schema/page-schema.js";
 
 onReady(() => {
@@ -37,6 +38,7 @@ onReady(() => {
   initTocs();
 
   // Composants
+  initHeaderMenu();
   initCollapses();
   initAccordions();
   initTabs();
