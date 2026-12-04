@@ -1,0 +1,142 @@
+// src/styles/_header.scss — header translucide qui change de thème (header-theme.js),
+// voile derrière les méga-menus et ouverture animée des panneaux (header-menu.js).
+
+$ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+// Header en verre dépoli : la page défile dessous (réglages du prototype).
+// Le flou est sur ::before : posé sur le header, il enfermerait le menu mobile
+// (position fixed) dans la hauteur du header.
+header[data-header].has-theme-switch {
+  --header-glass: rgba(11, 5, 56, 0.72);
+  background-color: transparent;
+  transition:
+    color 0.4s ease,
+    border-color 0.4s ease,
+    background-color 0.4s ease;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--header-glass);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    transition: background-color 0.4s ease;
+    pointer-events: none;
+  }
+
+  // Haut de page : couleur du bloc suivant sous le verre (header-theme.js).
+  // Sur le header lui-même : un fond passe aussi sous la bordure du bas,
+  // sinon le blanc de la page s'y voit (filet blanc).
+  &.is-top {
+    background-color: var(--header-under, transparent);
+  }
+
+  // Bouton de méga-menu ouvert : souligné, chevron retourné (prototype).
+  [data-mega-trigger] {
+    padding: 8px 0 4px;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s ease;
+
+    // Focus clavier : contour fin plutôt que l'anneau épais du navigateur ;
+    // rien au clic souris.
+    &:focus {
+      outline: none;
+    }
+
+    &:focus-visible {
+      outline: 1px solid currentColor;
+      outline-offset: 4px;
+      border-radius: 2px;
+    }
+
+    svg,
+    img {
+      transition: transform 0.35s $ease-out;
+    }
+
+    &.is-active {
+      border-bottom-color: var(--_thème---border-subtle);
+
+      svg,
+      img {
+        transform: rotate(180deg);
+      }
+    }
+  }
+
+  // Thème clair : mêmes variables que :root (le contenu du header suit seul).
+  // Pas pendant que le menu mobile (dans le header) est ouvert : il reste sombre.
+  html:not(.is-menu-open) &.is-light {
+    --_thème---bg-page: var(--_primitives---white);
+    --_thème---text-primary: var(--_primitives---navy-900);
+    --_thème---text-secondary: var(--_primitives---neutral-600);
+    --_thème---text-tertiary: var(--_primitives---neutral-400);
+    --_thème---text-accent: var(--_primitives---blue-500);
+    --_thème---bg-subtle: var(--_primitives---neutral-50);
+    --_thème---bg-muted: var(--_primitives---neutral-100);
+    --_thème---border-subtle: var(--_primitives---navy-a10);
+    --_thème---border-default: var(--_primitives---neutral-200);
+    --_thème---border-strong: var(--_primitives---navy-a25);
+    --_thème---icon-default: var(--_primitives---navy-900);
+    --_thème---icon-muted: var(--_primitives---neutral-600);
+    --header-glass: rgba(255, 255, 255, 0.88);
+    color: var(--_primitives---navy-900);
+  }
+}
+
+// Voile sous le header quand un méga-menu est ouvert.
+.mega-scrim {
+  position: fixed;
+  inset: var(--header-h, 77px) 0 0 0;
+  z-index: 98;
+  background: rgba(0, 0, 23, 0.45);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+
+  &.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+// Ouverture d'un méga-menu : il se déroule depuis le header.
+@keyframes mega-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+[data-mega-panel].is-open:not(.is-instant) > * {
+  animation: mega-in 0.5s $ease-out both;
+}
+
+// Détail du méga-menu qui change au survol d'une ligne : fondu court.
+@keyframes mega-swap {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+[data-mega-detail].is-active {
+  animation: mega-swap 0.3s $ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-mega-panel].is-open > *,
+  [data-mega-detail].is-active {
+    animation: none;
+  }
+}

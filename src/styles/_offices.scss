@@ -1,0 +1,91 @@
+// src/styles/_offices.scss — carte des bureaux (components/office-list.js), comme le prototype :
+// repères qui surgissent, liaisons qui se dessinent, onde sur le repère courant.
+
+$pop: cubic-bezier(0.3, 1.6, 0.5, 1);
+$ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+@keyframes office-pin-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+@keyframes office-label-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes office-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+// Avant l'entrée à l'écran : repères et liaisons cachés.
+[data-office-map].is-map-ready:not(.is-in) {
+  [data-office-pin] {
+    opacity: 0;
+  }
+
+  [data-office-link] {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+[data-office-map].is-in {
+  [data-office-pin] > :first-child {
+    animation: office-pin-pop 0.8s $pop var(--pin-delay, 0.35s) backwards;
+  }
+
+  [data-office-pin] > :last-child {
+    animation: office-label-in 0.6s $ease-out calc(var(--pin-delay, 0.35s) + 0.15s) backwards;
+  }
+
+  [data-office-link] {
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 1.6s cubic-bezier(0.3, 0.6, 0.2, 1) 0.7s;
+  }
+}
+
+// Seulement sur la carte interactive : le composant « Pin carte » pose
+// data-office-pin partout, y compris sur les cartes simplement décoratives.
+[data-office-map] [data-office-pin] {
+  cursor: pointer;
+
+  > :first-child {
+    transition: transform 0.35s $pop;
+  }
+
+  // Onde autour du badge du repère courant.
+  > :first-child::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+    border: 1px solid var(--_primitives---green-500, #dae94f);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &.is-current > :first-child {
+    transform: scale(1.2);
+  }
+
+  &.is-current > :first-child::after {
+    animation: office-ping 1.6s ease-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-office-pin].is-current > :first-child::after {
+    animation: none;
+  }
+}

@@ -1,0 +1,23 @@
+// src/styles/_lenis.scss — styles requis par Lenis (copie de lenis@1.1.13/dist/lenis.css).
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+// Zones qui gardent leur scroll natif (listes, modales) : attribut data-lenis-prevent.
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}

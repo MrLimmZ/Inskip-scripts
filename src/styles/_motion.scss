@@ -1,0 +1,135 @@
+// src/styles/_motion.scss — animations reprises du prototype :
+// entrée du hero (hero-intro.js), texte lu au scroll (text-reveal.js),
+// apparition des blocs (reveal.js), parallaxe (parallax.js).
+
+$ease-hero: cubic-bezier(0.2, 0.75, 0.15, 1);
+$ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+// ---------- Hero ----------
+
+// Image source de la pastille : masquée, le JS la recopie dans le titre.
+[data-hero-pastille] {
+  display: none !important;
+}
+
+// Le masquage avant l'entrée (html.inskip-intro, 1,2 s max) est dans le head code
+// Webflow (webflow/head-code.html) : il agit dès le premier affichage.
+
+.hero-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  // Place pour les jambages (g, p) sous la ligne.
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.hero-word-inner {
+  display: inline-block;
+}
+
+// Les transitions ne sont posées qu'à l'entrée (.is-in) : sinon les délais
+// par mot retarderaient aussi le masquage et le titre clignoterait.
+[data-hero-title].is-ready:not(.is-static) .hero-word-inner {
+  transform: translateY(105%);
+}
+
+[data-hero-title].is-ready.is-in .hero-word-inner {
+  transform: none;
+  transition: transform 1s $ease-hero;
+}
+
+// Pastille photo dans le titre (desktop 120 × 72, mobile 64 × 40).
+.hero-pastille {
+  display: inline-block;
+  vertical-align: middle;
+  width: 120px;
+  height: 72px;
+  border-radius: 12px;
+  overflow: hidden;
+  transform: translateY(-0.05em);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  @media (max-width: 767px) {
+    width: 64px;
+    height: 40px;
+    border-radius: 6px;
+  }
+}
+
+[data-hero-title].is-ready:not(.is-static) .hero-pastille {
+  opacity: 0;
+  transform: translateY(-0.05em) scale(0.4);
+}
+
+[data-hero-title].is-ready.is-in .hero-pastille {
+  opacity: 1;
+  transform: translateY(-0.05em);
+  transition:
+    transform 1s $ease-hero,
+    opacity 0.6s ease;
+}
+
+// Masqué tout de suite (pas de transition), puis fondu à l'entrée.
+[data-hero-fade].is-ready:not(.is-static) {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+[data-hero-fade].is-ready.is-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.9s ease 0.6s,
+    transform 0.9s ease 0.6s;
+}
+
+// ---------- Texte lu au scroll ----------
+
+.text-reveal-word {
+  display: inline;
+  white-space: nowrap; // jamais de coupure au milieu d'un mot
+}
+
+// Opacité de chaque lettre écrite par le JS (fondu continu).
+.is-text-reveal .text-reveal-char {
+  opacity: 0.3;
+}
+
+// Copie du texte pour les lecteurs d'écran (invisible à l'écran).
+.text-reveal-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+// ---------- Apparition des blocs ----------
+
+.is-reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition:
+    opacity 0.9s $ease-out,
+    transform 0.9s $ease-out;
+}
+
+.is-reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+// ---------- Parallaxe ----------
+
+[data-parallax] {
+  will-change: transform;
+}

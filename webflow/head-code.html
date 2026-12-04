@@ -8,6 +8,13 @@
   - Staging (*.webflow.io) avec FORCE_PROD = false : essaie le serveur local
     puis le tunnel (npm run dev), avec rechargement automatique.
 -->
+<!-- Entrée du hero : titre masqué dès le premier affichage, 1,2 s maximum
+     (main.js lance l'animation s'il arrive avant, sinon le titre s'affiche). -->
+<style>html.inskip-intro [data-hero-title],html.inskip-intro [data-hero-fade]{visibility:hidden}</style>
+<script>
+  document.documentElement.classList.add('inskip-intro');
+  setTimeout(function () { document.documentElement.classList.remove('inskip-intro'); }, 1200);
+</script>
 <script>
   (function () {
     const FORCE_PROD = false;

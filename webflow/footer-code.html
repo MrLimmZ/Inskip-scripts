@@ -1,8 +1,9 @@
 <!--
   Webflow → Site settings → Custom code → FOOTER CODE (avant </body>)
-  Placer APRÈS les librairies externes (GSAP, ScrollTrigger, Lenis…) :
-  main.js les lit sur window.
+  Placer APRÈS les librairies externes (GSAP, ScrollTrigger…) :
+  main.js les lit sur window. Lenis (scroll lissé) est chargé ici.
 -->
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 <script>
   (window.__inskip || Promise.resolve({ base: 'https://cdn.jsdelivr.net/gh/MrLimmZ/Inskip-scripts@main' }))
     .then(function (o) {

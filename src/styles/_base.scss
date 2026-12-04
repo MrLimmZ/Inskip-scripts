@@ -1,0 +1,7 @@
+// src/styles/_base.scss — réglages de rendu que le Designer Webflow ne propose pas.
+
+// Lissage des polices comme le prototype : sur Mac, sans lui, Geist paraît plus gras.
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

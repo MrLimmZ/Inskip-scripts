@@ -4,11 +4,13 @@
 //   [data-marquee]                 conteneur (masque ce qui dépasse)
 //     [data-marquee-track]         rangée à faire défiler (souvent la liste CMS)
 // Le contenu est dupliqué (copies cachées aux lecteurs d'écran) puis la rangée
-// glisse d'une copie, en boucle. Pause au survol et hors écran.
+// glisse d'une copie, en boucle. Pause hors écran.
 //
 // OPTIONS :
 //   data-marquee-reverse           sens inverse (sur le conteneur ou la rangée)
 //   data-marquee-speed="40"        vitesse en px/s
+//   data-marquee-pause             pause au survol (logos clients ; pas les chiffres,
+//                                  comme le prototype)
 // Pas d'animation si prefers-reduced-motion (la rangée reste fixe).
 
 import { prefersReducedMotion } from "../utils/motion.js";
@@ -53,8 +55,10 @@ function setupMarquee(wrap) {
 
   build();
 
-  wrap.addEventListener("pointerenter", () => animation && animation.pause());
-  wrap.addEventListener("pointerleave", () => animation && animation.play());
+  if (wrap.hasAttribute("data-marquee-pause")) {
+    wrap.addEventListener("pointerenter", () => animation && animation.pause());
+    wrap.addEventListener("pointerleave", () => animation && animation.play());
+  }
 
   if (typeof IntersectionObserver !== "undefined") {
     new IntersectionObserver(([entry]) => {

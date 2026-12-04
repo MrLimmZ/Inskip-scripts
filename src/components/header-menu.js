@@ -16,18 +16,17 @@
 // ÉTATS : .is-open sur le panneau ouvert (et ses descendants), sur le burger et le
 // menu mobile ; .is-active sur le déclencheur ouvert, l'onglet et le détail actifs ;
 // .is-mega-open sur le header ; .is-menu-open sur <html> (blocage du scroll).
-// Survol : ouverture après un court délai, fermeture quand la souris quitte le header.
+// Comme le prototype : ouverture et fermeture au clic (pas au survol) ; un clic
+// sur le voile ou hors du header, ou Échap, referme le menu.
 // Clavier : Entrée / Espace ouvrent, Échap ferme et rend le focus au déclencheur,
 // Flèche bas entre dans le panneau.
 
 import { setState, asButton } from "../utils/state.js";
 import { getLocale, t } from "../utils/i18n.js";
 import { getLenis } from "../core/core.js";
+import { prefersReducedMotion } from "../utils/motion.js";
 
 const DESKTOP = window.matchMedia("(min-width: 992px)");
-const HOVER = window.matchMedia("(hover: hover)");
-const OPEN_DELAY = 120; // ms avant ouverture au survol
-const CLOSE_DELAY = 200; // ms avant fermeture quand la souris sort
 const SEARCH_PARAM = "recherche";
 
 const FOCUSABLE = "a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])";
@@ -40,14 +39,30 @@ function setupMegaMenus(header) {
     .map((trigger) => {
       const key = trigger.getAttribute("data-mega-trigger");
       const panel = header.querySelector(`[data-mega-panel="${CSS.escape(key)}"]`);
+      // Lien accessible bouton → panneau (le composant Webflow ne le porte pas).
+      if (panel?.id && !trigger.hasAttribute("aria-controls")) {
+        trigger.setAttribute("aria-controls", panel.id);
+      }
       return panel ? { key, trigger, panel } : null;
     })
     .filter(Boolean);
   if (!entries.length) return null;
 
   let current = null;
-  let openTimer = null;
-  let closeTimer = null;
+
+  // Voile sous le header (comme le prototype) : un clic dessus ferme le menu.
+  const scrim = document.createElement("div");
+  scrim.className = "mega-scrim";
+  scrim.setAttribute("aria-hidden", "true");
+  document.body.appendChild(scrim);
+
+  // Page figée pendant que le méga-menu est ouvert.
+  const setPageLocked = (locked) => {
+    document.documentElement.style.setProperty("--header-h", `${header.getBoundingClientRect().bottom}px`);
+    scrim.classList.toggle("is-open", locked);
+    const lenis = getLenis();
+    if (lenis) locked ? lenis.stop() : lenis.start();
+  };
 
   const close = ({ focusTrigger = false } = {}) => {
     if (!current) return;
@@ -56,23 +71,24 @@ function setupMegaMenus(header) {
     setState(trigger, "is-active", false);
     trigger.setAttribute("aria-expanded", "false");
     header.classList.remove("is-mega-open");
+    setPageLocked(false);
     if (focusTrigger) trigger.focus();
     current = null;
   };
 
   const open = (entry) => {
     if (current === entry) return;
+    const switching = !!current;
     close();
     setState(entry.panel, "is-open", true);
     setState(entry.trigger, "is-active", true);
     entry.trigger.setAttribute("aria-expanded", "true");
     header.classList.add("is-mega-open");
+    setPageLocked(true);
+    // Passage d'un menu à l'autre : pas de nouvelle animation d'ouverture.
+    if (switching || prefersReducedMotion()) entry.panel.classList.add("is-instant");
+    else entry.panel.classList.remove("is-instant");
     current = entry;
-  };
-
-  const cancelTimers = () => {
-    clearTimeout(openTimer);
-    clearTimeout(closeTimer);
   };
 
   entries.forEach((entry) => {
@@ -87,23 +103,9 @@ function setupMegaMenus(header) {
       open(entry);
       panel.querySelector(FOCUSABLE)?.focus();
     });
-
-    // Survol (souris seulement, desktop)
-    trigger.addEventListener("mouseenter", () => {
-      if (!DESKTOP.matches || !HOVER.matches) return;
-      cancelTimers();
-      openTimer = setTimeout(() => open(entry), current ? 0 : OPEN_DELAY);
-    });
   });
 
-  header.addEventListener("mouseleave", () => {
-    if (!HOVER.matches) return;
-    cancelTimers();
-    closeTimer = setTimeout(close, CLOSE_DELAY);
-  });
-  header.addEventListener("mouseenter", () => clearTimeout(closeTimer));
-
-  // Échap, clic extérieur, focus qui sort du header
+  // Échap, clic extérieur (dont le voile), focus qui sort du header
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && current) close({ focusTrigger: true });
   });

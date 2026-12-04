@@ -20,6 +20,13 @@ import { BREAKPOINTS, maxWidthQuery } from "../utils/env.js";
 
 const PANEL_SELECTOR = "[data-tab-panel], [data-mission-panel]";
 
+// Item de liste CMS qui enveloppe le panneau (l'attribut est souvent posé sur son
+// enfant) : il reçoit aussi l'état, pour les combos .xxx-panel.is-active.
+function cmsItemOf(panel) {
+  const item = panel && panel.parentElement;
+  return item && item.classList.contains("w-dyn-item") && item.children.length === 1 ? item : null;
+}
+
 // Valeur d'appariement d'un onglet ou d'un panneau ("" si aucune).
 function keyOf(el) {
   return (
@@ -66,6 +73,8 @@ function setupTabs(wrap) {
       const on = i === index;
       setState(tab, "is-active", on);
       setState(panel, "is-active", on);
+      const item = cmsItemOf(panel);
+      if (item) item.classList.toggle("is-active", on);
       if (tab.getAttribute("role") === "tab") {
         tab.setAttribute("aria-selected", String(on));
         tab.setAttribute("tabindex", on || (index === -1 && i === 0) ? "0" : "-1");

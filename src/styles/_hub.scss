@@ -1,0 +1,115 @@
+// src/styles/_hub.scss — scène animée de la section Missions (sections/mission-hub.js).
+// Couleurs et rayons repris du prototype.
+
+// Images sources : masquées, le JS les recopie dans la scène.
+[data-hub-photo],
+[data-hub-pastille] {
+  display: none !important;
+}
+
+[data-mission-hub].is-hub {
+  position: relative;
+  padding-top: 0;
+  padding-bottom: 0;
+  overflow: visible;
+
+  // Le bloc final reprend sa place dans la carte : plus de marges de section.
+  > .hub-stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: visible;
+  }
+}
+
+.hub-photo {
+  position: absolute;
+  border-radius: 12px;
+  overflow: hidden;
+  will-change: transform;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+}
+
+.hub-card {
+  position: absolute;
+  overflow: hidden;
+  background-color: #0e063b;
+  background-image: linear-gradient(180deg, #0e063b, #070421);
+  will-change: left, top, width, height;
+}
+
+// Voile « jour » : la carte passe au blanc de la page.
+.hub-day {
+  position: absolute;
+  inset: 0;
+  background: var(--_thème---bg-page, #fff);
+  opacity: 0;
+}
+
+.hub-inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+// Grand titre centré dans la carte (copie décorative, aria-hidden).
+.hub-big {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  padding: 0 var(--hub-pad, 64px);
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
+.hub-big-title {
+  margin: 0;
+  font-weight: 500;
+  text-align: center;
+  text-wrap: balance;
+
+  // Les mots en couleur d'accent suivent le passage nuit → jour.
+  span:not(.hub-pastille) {
+    color: inherit;
+  }
+}
+
+.hub-pastille {
+  display: inline-block;
+  vertical-align: middle;
+  height: 0.75em;
+  width: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  transform: translateY(-0.06em);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+}
+
+// Bloc final (titre + onglets + bouton) dans la carte.
+.hub-content {
+  position: relative;
+  width: 100%;
+
+  [data-hub-title] {
+    transform-origin: 50% 50%;
+    will-change: transform, opacity;
+  }
+}

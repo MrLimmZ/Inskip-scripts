@@ -3,8 +3,15 @@
 // Les styles de base restent dans Webflow : ici, seulement ce que le Designer
 // ne sait pas faire (états pilotés par le JS, animations, contenus CMS générés).
 
+@use "base";
 @use "collapse";
 @use "states";
 @use "slider";
 @use "marquee";
 @use "a11y";
+@use "lenis";
+@use "header";
+@use "motion";
+@use "hub";
+@use "offices";
+@use "hover";

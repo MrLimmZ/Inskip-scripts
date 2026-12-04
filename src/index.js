@@ -9,6 +9,7 @@
 // Ajouter une fonctionnalité : créer son fichier, l'importer ici, l'appeler.
 
 import { onReady } from "./utils/on-ready.js";
+import { initJsAttrs } from "./utils/js-attrs.js";
 import { initCore } from "./core/core.js";
 import { initReadingTime } from "./content/reading-time.js";
 import { initTabOffers } from "./components/tab-offers.js";
@@ -24,11 +25,18 @@ import { initMarquees } from "./components/marquee.js";
 import { initOfficeLists } from "./components/office-list.js";
 import { initShare } from "./components/share.js";
 import { initTextReveal } from "./animations/text-reveal.js";
+import { initHeroIntro } from "./animations/hero-intro.js";
+import { initReveal } from "./animations/reveal.js";
+import { initParallax } from "./animations/parallax.js";
+import { initMissionHub } from "./sections/mission-hub.js";
+import { initHeaderTheme } from "./components/header-theme.js";
 import { initSkipLink } from "./components/skip-link.js";
 import { initHeaderMenu } from "./components/header-menu.js";
 import { initSchema } from "./schema/page-schema.js";
 
 onReady(() => {
+  // En tout premier : recrée les attributs data-* des composants (prop « Attribut JS »).
+  initJsAttrs();
   initCore();
   initSkipLink();
 
@@ -50,8 +58,15 @@ onReady(() => {
   initOfficeLists();
   initShare();
 
+  // Sections animées (après les onglets : la scène déplace leur bloc)
+  initMissionHub();
+  initHeaderTheme();
+
   // Animations
+  initHeroIntro();
   initTextReveal();
+  initReveal();
+  initParallax();
 
   // Données structurées (lit le contenu final, FAQ comprises)
   initSchema();

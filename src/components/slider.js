@@ -12,11 +12,27 @@
 //     [data-slider-bar]              barre de progression ; son 1er enfant est le remplissage
 // La zone qui défile reçoit .is-slider (styles dans _slider.scss). Si tout tient
 // à l'écran, le conteneur reçoit .is-static et les boutons sont masqués.
+//
+// OPTION :
+//   data-slider-wave   (sur [data-slider]) slider des secteurs du prototype : pas de
+//                      défilement, la rangée glisse pour placer la carte courante à
+//                      35 % de la largeur (20 px sur mobile), cartes en vague
+//                      haut / bas / mi-hauteur, carte courante en bleu nuit.
+//                      Clic (ou focus) sur une carte : elle devient courante ; balayage
+//                      au doigt ; numéros « 1 » affichés « 01 ».
+//                      ÉTAT : .is-track sur [data-slider] ; .is-current sur la carte
+//                      courante et ses enfants.
 
 import { t } from "../utils/i18n.js";
+import { setState } from "../utils/state.js";
 import { prefersReducedMotion } from "../utils/motion.js";
 
 const pad = (n) => String(n).padStart(2, "0");
+
+// Mode piste (secteurs) : décalages verticaux de la vague (px), carte courante en
+// haut puis bas, mi-hauteur ; écart entre cartes ; réglages repris du prototype.
+const WAVE = [0, 72, 24];
+const MOBILE = window.matchMedia("(max-width: 767px)");
 
 function findScroller(slider) {
   return (
@@ -35,7 +51,6 @@ function setupSlider(slider) {
   const count = slider.querySelector("[data-slider-count]");
   const bar = slider.querySelector("[data-slider-bar]");
   const fill = bar && (bar.firstElementChild || bar);
-
   scroller.classList.add("is-slider");
 
   const cards = () => [...track.children].filter((el) => el.offsetParent !== null);
@@ -57,8 +72,8 @@ function setupSlider(slider) {
     if (prev) prev.setAttribute("aria-disabled", String(isStatic || scroller.scrollLeft <= 2));
     if (next) next.setAttribute("aria-disabled", String(isStatic || scroller.scrollLeft >= max - 2));
 
+    const index = Math.min(total, Math.round(scroller.scrollLeft / (stepSize() || 1)) + 1);
     if (count && total) {
-      const index = Math.min(total, Math.round(scroller.scrollLeft / (stepSize() || 1)) + 1);
       count.textContent = `${pad(isStatic ? total : index)} / ${pad(total)}`;
     }
     if (fill && fill !== bar) {
@@ -100,10 +115,126 @@ function setupSlider(slider) {
     },
     { passive: true },
   );
-  if (typeof ResizeObserver !== "undefined") new ResizeObserver(update).observe(scroller);
-  update();
+  // Viewport qui déborde jusqu'au bord de l'écran (padding = gouttière, réglé
+  // dans Webflow) : les cartes s'arrêtent sur la gouttière, pas sur le bord.
+  const syncPadding = () => {
+    scroller.style.scrollPaddingLeft = getComputedStyle(scroller).paddingLeft;
+  };
+  const onResize = () => {
+    syncPadding();
+    update();
+  };
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(onResize).observe(scroller);
+  onResize();
+}
+
+// ---------- Mode piste (data-slider-wave) ----------
+
+function setupTrack(slider) {
+  const scroller = findScroller(slider);
+  const track = slider.querySelector("[data-slider-track]") || scroller;
+  if (!track || !track.children.length) return;
+  const items = [...track.children];
+  const prev = slider.querySelector("[data-slider-prev]");
+  const next = slider.querySelector("[data-slider-next]");
+  const count = slider.querySelector("[data-slider-count]");
+  const bar = slider.querySelector("[data-slider-bar]");
+  const fill = bar && (bar.firstElementChild || bar);
+  let current = 0;
+  let shift = 0; // décalage horizontal actuel de la rangée (px)
+  let startX = null; // balayage en cours
+  let moved = false; // vrai juste après un balayage : le clic qui suit est ignoré
+
+  slider.classList.add("is-track");
+  // Pas de glisser-déposer natif des liens / images pendant un balayage.
+  track.querySelectorAll("a, img").forEach((el) => el.setAttribute("draggable", "false"));
+
+  // Numéros du CMS « 1 » → « 01 » (texte fait uniquement de chiffres).
+  items.forEach((item) => {
+    const walker = document.createTreeWalker(item, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (/^\s*\d{1,2}\s*$/.test(node.textContent)) {
+        node.textContent = pad(parseInt(node.textContent, 10));
+        break;
+      }
+    }
+  });
+
+  function layout() {
+    const mobile = MOBILE.matches;
+    const vw = window.innerWidth;
+    // Position de la carte courante depuis le bord de la section (prototype).
+    const base = mobile ? 20 : Math.max(vw * 0.35, 505 * Math.min(1, vw / 1440));
+    const natural = items[current].getBoundingClientRect().left - shift;
+    shift = slider.getBoundingClientRect().left + base - natural;
+    track.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0)`;
+    items.forEach((item, k) => {
+      const slot = k - current;
+      const y = mobile ? 0 : WAVE[((slot % 3) + 3) % 3];
+      item.style.transform = y ? `translate3d(0, ${y}px, 0)` : "";
+      setState(item, "is-current", slot === 0);
+    });
+  }
+
+  function go(index) {
+    current = Math.max(0, Math.min(items.length - 1, index));
+    layout();
+    if (count) count.textContent = `${pad(current + 1)} / ${pad(items.length)}`;
+    if (fill && fill !== bar) fill.style.width = `${((current + 1) / items.length) * 100}%`;
+    if (prev) prev.setAttribute("aria-disabled", String(current === 0));
+    if (next) next.setAttribute("aria-disabled", String(current === items.length - 1));
+  }
+
+  [
+    [prev, -1, "slider.prev"],
+    [next, 1, "slider.next"],
+  ].forEach(([btn, dir, label]) => {
+    if (!btn) return;
+    if (!btn.getAttribute("aria-label")) btn.setAttribute("aria-label", t(label));
+    if (btn.tagName !== "BUTTON") btn.setAttribute("role", "button");
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      go(current + dir);
+    });
+  });
+
+  // Clic sur une carte qui n'est pas la courante : elle le devient (sans suivre le lien).
+  items.forEach((item, k) => {
+    item.addEventListener("click", (e) => {
+      if (k === current || moved) return;
+      e.preventDefault();
+      go(k);
+    });
+    item.addEventListener("focusin", () => k !== current && go(k));
+  });
+
+  // Balayage horizontal au doigt ou à la souris.
+  scroller.addEventListener("pointerdown", (e) => {
+    startX = e.clientX;
+    moved = false;
+  });
+  scroller.addEventListener("pointerup", (e) => {
+    if (startX === null) return;
+    const dx = e.clientX - startX;
+    startX = null;
+    if (Math.abs(dx) < 40) return;
+    moved = true;
+    go(current + (dx < 0 ? 1 : -1));
+    setTimeout(() => (moved = false), 0);
+  });
+
+  let timer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(timer);
+    timer = setTimeout(layout, 100);
+  });
+  go(0);
 }
 
 export function initSliders(root = document) {
-  root.querySelectorAll("[data-slider]").forEach(setupSlider);
+  root.querySelectorAll("[data-slider]").forEach((slider) => {
+    if (slider.hasAttribute("data-slider-wave")) setupTrack(slider);
+    else setupSlider(slider);
+  });
 }

@@ -3,7 +3,7 @@ import { requestScrollRefresh } from "../utils/scroll-refresh.js";
 import { prefersReducedMotion } from "../utils/motion.js";
 
 // false = scroll natif. true = Lenis (le script Lenis doit être chargé dans Webflow).
-const SMOOTH_SCROLL_ENABLED = false;
+const SMOOTH_SCROLL_ENABLED = true;
 
 // Élément fixe en haut de page dont on tient compte pour le scroll vers une ancre.
 const NAV_SELECTOR = "[data-header]";
@@ -103,7 +103,8 @@ export function initLenis() {
   if (!SMOOTH_SCROLL_ENABLED || typeof window.Lenis === "undefined") return null;
   if (prefersReducedMotion()) return null;
 
-  lenisInstance = new window.Lenis({ duration: 1.2, smoothWheel: true, anchors: false });
+  // Réglages repris du prototype Home (lerp 0.09 : glisse douce, sans traîner).
+  lenisInstance = new window.Lenis({ lerp: 0.09, wheelMultiplier: 1, smoothWheel: true, anchors: false });
 
   const hasGsap = typeof window.gsap !== "undefined";
   if (hasGsap) {
