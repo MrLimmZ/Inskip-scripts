@@ -1,0 +1,71 @@
+<!--
+  Webflow → Site settings → Custom code → HEAD CODE
+  Charge main.css (et prépare main.js pour le footer).
+
+  - Production : lit version.json sur GitHub (sans cache) puis charge
+    jsDelivr @<version> : nouvelle adresse à chaque deploy, jamais d'ancien
+    fichier en cache. Repli sur @main si version.json ne répond pas.
+  - Staging (*.webflow.io) avec FORCE_PROD = false : essaie le serveur local
+    puis le tunnel (npm run dev), avec rechargement automatique.
+-->
+<script>
+  (function () {
+    const FORCE_PROD = false;
+
+    const REPO = 'MrLimmZ/Inskip-scripts';
+    const PROJECT = 'inskip'; // « name » du package.json
+    const DEV_ORIGINS = ['http://localhost:3000', 'https://dev.michelaxel.fr'];
+    const VERSION_URL = 'https://raw.githubusercontent.com/' + REPO + '/main/version.json';
+    const CDN = 'https://cdn.jsdelivr.net/gh/' + REPO + '@';
+
+    const host = window.location.hostname;
+    const isStaging = host === 'localhost' || host === '127.0.0.1' || host.endsWith('.webflow.io');
+
+    function getProdVersion() {
+      const ctrl = new AbortController();
+      const timer = setTimeout(function () { ctrl.abort(); }, 1500);
+      return fetch(VERSION_URL + '?t=' + Date.now(), { cache: 'no-store', signal: ctrl.signal })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { return d && d.version ? d.version : 'main'; })
+        .catch(function () { return 'main'; })
+        .finally(function () { clearTimeout(timer); });
+    }
+
+    async function findDevOrigin() {
+      if (FORCE_PROD || !isStaging) return null;
+      for (const origin of DEV_ORIGINS) {
+        try {
+          // Le serveur de dev doit être celui de CE projet (le tunnel sert
+          // aussi les autres clients) : on compare le nom de son package.json
+          const r = await fetch(origin + '/package.json', { cache: 'no-store' });
+          const pkg = r.ok ? await r.json() : null;
+          if (pkg && pkg.name === PROJECT) return origin;
+          console.warn('[Inskip] Serveur de dev ignoré (' + origin + ') : projet ' + (pkg && pkg.name));
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    window.__inskip = (async function () {
+      const dev = await findDevOrigin();
+      if (dev) return { base: dev, dev: true };
+      const version = await getProdVersion();
+      return { base: CDN + version, version: version };
+    })();
+
+    window.__inskip.then(function (o) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = o.base + '/main.css';
+      document.head.appendChild(link);
+      console.log('[Inskip] CSS :', link.href);
+      if (o.dev) {
+        try {
+          new EventSource(o.base + '/esbuild').addEventListener('change', function () {
+            location.reload();
+          });
+        } catch (e) {}
+      }
+    });
+  })();
+</script>
