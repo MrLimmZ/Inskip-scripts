@@ -35,6 +35,14 @@ const DICT = {
     "member.linkedin": "Profil LinkedIn de {name} (nouvel onglet)",
     "jobs.count.one": "1 offre",
     "jobs.count": "{n} offres",
+    "cookies.title": "Vos préférences de cookies",
+    "cookies.text":
+      "Nous utilisons des cookies nécessaires au fonctionnement du site et, avec votre accord, des cookies de mesure d’audience pour l’améliorer. Vous pouvez changer d’avis à tout moment via « Gestion des cookies » en bas de page.",
+    "cookies.acceptAll": "Tout accepter",
+    "cookies.denyAll": "Tout refuser",
+    "cookies.personalize": "Personnaliser mes choix",
+    "cookies.panelTitle": "Gestion des cookies",
+    "cookies.google": "Google Tag Manager : mesure d’audience",
   },
   en: {
     "menu.open": "Open menu",
@@ -58,6 +66,14 @@ const DICT = {
     "member.linkedin": "{name}'s LinkedIn profile (new tab)",
     "jobs.count.one": "1 opening",
     "jobs.count": "{n} openings",
+    "cookies.title": "Your cookie preferences",
+    "cookies.text":
+      "We use cookies that the site needs to work and, with your consent, audience measurement cookies to improve it. You can change your mind at any time via “Cookie settings” at the bottom of the page.",
+    "cookies.acceptAll": "Accept all",
+    "cookies.denyAll": "Reject all",
+    "cookies.personalize": "Customise my choices",
+    "cookies.panelTitle": "Cookie settings",
+    "cookies.google": "Google Tag Manager: audience measurement",
   },
 };
 

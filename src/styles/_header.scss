@@ -10,6 +10,7 @@ header[data-header].has-theme-switch {
   --header-glass: rgba(11, 5, 56, 0.72);
   background-color: transparent;
   transition:
+    translate 0.5s $ease-out,
     color 0.4s ease,
     border-color 0.4s ease,
     background-color 0.4s ease;
@@ -37,7 +38,8 @@ header[data-header].has-theme-switch {
   // Le trait est un ::after en fondu : une bordure transparente animée
   // laissait voir un trait blanc au chargement (transition depuis la
   // couleur du texte).
-  [data-mega-trigger] {
+  // (pas la loupe : bouton icône, ni trait ni rotation)
+  [data-mega-trigger]:not([data-mega-trigger="search"]) {
     position: relative;
     // Marges égales en haut et en bas : le texte reste centré comme les autres
     // liens de la nav (avec 8px / 4px, il descendait de 2px).
@@ -153,9 +155,55 @@ header[data-header].has-theme-switch {
   animation: mega-swap 0.3s $ease-out both;
 }
 
+// Recherche (site-search.js) : résultat survolé ou au clavier en couleur d'accent.
+[data-search-item] {
+  &:hover,
+  &:focus-visible {
+    color: var(--_thème---text-accent);
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+// Champ de recherche : pas de croix native (Échap vide déjà le champ).
+[data-search-input]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+// Pas de cadre de focus : le champ reçoit le focus à l'ouverture du panneau,
+// le curseur qui clignote suffit (champ unique, en tête du panneau).
+[data-search-input]:focus,
+[data-search-input]:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+[data-search-input]::placeholder {
+  color: var(--_thème---text-tertiary);
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   [data-mega-panel].is-open > *,
   [data-mega-detail].is-active {
     animation: none;
+  }
+}
+
+// Arrivée sur le footer : la nav remonte hors de l'écran (header-away.js).
+// Elle reste visible tant que le focus clavier est dedans.
+header[data-header].is-away:not(:focus-within) {
+  translate: 0 -100%;
+}
+
+// Mouvement réduit : la nav disparaît sans glisser (les fondus de couleur restent).
+@media (prefers-reduced-motion: reduce) {
+  header[data-header].has-theme-switch {
+    transition:
+      color 0.4s ease,
+      border-color 0.4s ease,
+      background-color 0.4s ease;
   }
 }

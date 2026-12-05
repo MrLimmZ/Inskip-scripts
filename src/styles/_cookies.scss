@@ -1,0 +1,706 @@
+// src/styles/_cookies.scss — bandeau et panneau cookies (tarteaucitron.js,
+// components/cookies.js) aux couleurs du site.
+// Bandeau : maquette Figma « Notre équipe / Desktop — bandeau cookies ».
+// Panneau « Personnaliser » : même carte, mêmes boutons (.btn-m du site).
+// Le CSS de tarteaucitron (chargé depuis jsDelivr) pose beaucoup de !important :
+// on repasse devant avec « html body #tarteaucitronRoot ».
+
+$text: var(--_thème---text-primary, #00002e);
+$text-2: var(--_thème---text-secondary, #52525f);
+$text-3: var(--_thème---text-tertiary, #a1a1aa);
+$accent: var(--_thème---text-accent, #0053de);
+$bg: var(--_thème---bg-page, #ffffff);
+$bg-muted: var(--_thème---bg-muted, #f4f4f5);
+$border: var(--_thème---border-subtle, rgba(0, 0, 46, 0.1));
+$border-strong: var(--_thème---border-strong, rgba(0, 0, 46, 0.25));
+$primary: var(--_thème---action-primary, #dae94f);
+$on-primary: var(--_thème---text-on-accent, #00002e);
+$radius-md: var(--_espacements---radius-md, 6px);
+$radius-lg: var(--_espacements---radius-lg, 12px);
+$font: Geist, Arial, sans-serif;
+$shadow: 0 16px 48px rgba(5, 5, 36, 0.18);
+$ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+// Bouton du site, taille M (.btn.btn-m) : 13/20, 8 × 16, rayon 6
+@mixin btn {
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 8px 16px !important;
+  border: 1px solid transparent !important;
+  border-radius: $radius-md !important;
+  font-family: $font !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 20px !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap !important;
+  text-shadow: none !important; // tarteaucitron épaissit le bouton sélectionné
+  cursor: pointer;
+  transition:
+    opacity 0.2s ease,
+    border-color 0.2s ease;
+}
+
+// Primaire : vert, texte nuit ; survol à 85 % comme .btn-primary
+@mixin btn-primary {
+  @include btn;
+  border-width: 0 !important;
+  background: $primary !important;
+  color: $on-primary !important;
+
+  &:hover {
+    opacity: 0.85;
+  }
+}
+
+// Secondaire : contour, fond transparent ; survol contour nuit comme .btn-secondary
+@mixin btn-secondary {
+  @include btn;
+  border-color: $border-strong !important;
+  background: transparent !important;
+  color: $text !important;
+
+  &:hover {
+    border-color: $text !important;
+  }
+}
+
+// Lien texte bleu (13/20), comme « Personnaliser mes choix »
+@mixin text-link {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: $accent !important;
+  font-family: $font !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 20px !important;
+  text-decoration: none !important;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline !important;
+    text-underline-offset: 3px;
+  }
+}
+
+html body #tarteaucitronRoot {
+  font-family: $font !important;
+  color: $text;
+
+  // ---------- Bandeau (coin bas gauche, 420 px) ----------
+  #tarteaucitronAlertBig {
+    box-sizing: border-box !important;
+    left: 32px !important;
+    right: auto !important;
+    bottom: 32px !important;
+    top: auto !important;
+    width: calc(100% - 64px) !important;
+    max-width: 420px !important;
+    margin: 0 !important;
+    padding: 24px !important;
+    border: 1px solid $border !important;
+    border-radius: $radius-lg !important;
+    background: $bg !important;
+    color: $text !important;
+    font-family: $font !important;
+    text-align: left !important;
+    box-shadow: $shadow !important;
+  }
+
+  // tarteaucitron affiche / masque le bandeau par un style direct (display) :
+  // la mise en page ne s'applique que quand il est affiché.
+  // Ordre de la maquette : texte, puis Tout refuser | Tout accepter, puis les
+  // deux liens centrés. Dans le HTML, « accepter » vient avant « refuser ».
+  #tarteaucitronAlertBig[style*="display: block"] {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 0 8px !important;
+  }
+
+  // Retour à la ligne forcé avant les liens
+  #tarteaucitronAlertBig::before {
+    content: "";
+    order: 3;
+    flex-basis: 100%;
+    height: 0;
+  }
+
+  #tarteaucitronDisclaimerAlert {
+    display: block !important;
+    flex: 1 1 100% !important;
+    order: 0;
+    margin: 0 0 16px !important;
+    padding: 0 !important;
+    color: $text-2 !important;
+    font-family: $font !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    line-height: 20px !important;
+  }
+
+  // Titre (Heading H5 : 20/28, -0.2 px)
+  .cookies-title {
+    display: block !important;
+    margin-bottom: 16px !important;
+    color: $text !important;
+    font-size: 20px !important;
+    font-weight: 400 !important;
+    line-height: 28px !important;
+    letter-spacing: -0.2px !important;
+  }
+
+  #tarteaucitronAllDenied2 {
+    @include btn-secondary;
+    order: 1;
+  }
+
+  #tarteaucitronPersonalize2 {
+    @include btn-primary;
+    order: 2;
+  }
+
+  // Liens : centrés ensemble sur leur ligne, 8 px entre eux
+  #tarteaucitronCloseAlert,
+  #tarteaucitronAlertBig #tarteaucitronPrivacyUrl {
+    @include text-link;
+  }
+
+  #tarteaucitronCloseAlert {
+    order: 4;
+    margin: 16px 0 0 auto !important;
+  }
+
+  #tarteaucitronAlertBig #tarteaucitronPrivacyUrl {
+    order: 5;
+    margin: 16px auto 0 0 !important;
+  }
+
+  // Icônes ✓ / ✗ de tarteaucitron (caractères absents de la police)
+  .tarteaucitronCheck,
+  .tarteaucitronCross {
+    display: none !important;
+  }
+
+  // ---------- Panneau « Personnaliser » ----------
+  // Voile : le même que derrière les méga-menus (_header.scss)
+  #tarteaucitronBack {
+    background: rgba(0, 0, 23, 0.45) !important;
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+    opacity: 1 !important;
+  }
+
+  #tarteaucitron {
+    box-sizing: border-box !important;
+    width: calc(100% - 32px) !important;
+    max-width: 640px !important;
+    // tarteaucitron limite à 80 % : la hauteur est gérée par #tarteaucitronServices
+    max-height: none !important;
+    left: 50% !important;
+    top: 50% !important;
+    translate: -50% -50% !important;
+    transform: none;
+    margin: 0 !important;
+    border-radius: $radius-lg !important;
+    overflow: hidden !important;
+    background: transparent !important;
+    box-shadow: $shadow !important;
+  }
+
+  #tarteaucitronNoServicesTitle {
+    display: none !important;
+  }
+
+  // Trois zones dans la hauteur de l'écran : en-tête fixe, liste des services
+  // qui défile, pied (« Enregistrer ») fixe
+  #tarteaucitronServices {
+    display: flex !important;
+    flex-direction: column !important;
+    height: auto !important;
+    max-height: calc(100vh - 32px) !important;
+    max-height: calc(100dvh - 32px) !important;
+    margin: 0 !important;
+    border: 1px solid $border !important;
+    border-radius: $radius-lg !important;
+    overflow: hidden !important;
+    background: $bg !important;
+    color: $text !important;
+    font-family: $font !important;
+    box-shadow: none !important;
+  }
+
+  // Bouton « Fermer » : croix dans un carré arrondi (rayon des boutons). Le
+  // texte « Fermer » reste dans le bouton (nom accessible), masqué par font-size: 0.
+  #tarteaucitronClosePanel {
+    position: absolute !important;
+    top: 20px !important;
+    right: 20px !important;
+    z-index: 2 !important;
+    width: 36px !important;
+    height: 36px !important;
+    padding: 0 !important;
+    border: 1px solid $border !important;
+    border-radius: $radius-md !important;
+    background: $bg !important;
+    color: $text !important;
+    font-size: 0 !important;
+    line-height: 0 !important;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 14px;
+      height: 1.5px;
+      border-radius: 1px;
+      background: currentColor;
+    }
+
+    &::before {
+      transform: translate(-50%, -50%) rotate(45deg);
+    }
+
+    &::after {
+      transform: translate(-50%, -50%) rotate(-45deg);
+    }
+
+    &:hover {
+      border-color: $border-strong !important;
+    }
+  }
+
+  // En-tête : titre, texte, préférences globales
+  #tarteaucitronMainLineOffset {
+    flex: none !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 16px !important;
+    margin: 0 !important;
+    padding: 24px !important;
+    border: 0 !important;
+    border-bottom: 1px solid $border !important;
+    background: $bg !important;
+    color: $text !important;
+  }
+
+  #dialogTitle.tarteaucitronH1 {
+    display: block !important;
+    flex: 1 1 100% !important;
+    margin: 0 56px 0 0 !important;
+    color: $text !important;
+    font-family: $font !important;
+    font-size: 20px !important;
+    font-weight: 400 !important;
+    line-height: 28px !important;
+    letter-spacing: -0.2px !important;
+    text-align: left !important;
+  }
+
+  #tarteaucitronInfo {
+    flex: 1 1 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: $text-2 !important;
+    font-family: $font !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    line-height: 20px !important;
+    text-align: left !important;
+
+    p {
+      margin: 0 !important;
+      color: $text-2 !important;
+      font-size: 13px !important;
+      font-weight: 400 !important;
+      line-height: 20px !important;
+    }
+
+    br {
+      display: none;
+    }
+  }
+
+  #tarteaucitronPrivacyUrlDialog {
+    @include text-link;
+  }
+
+  #tarteaucitronMainLineOffset .tarteaucitronName {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  #tarteaucitronMainLineOffset .tarteaucitronH2 {
+    margin: 0 !important;
+    color: $text !important;
+    font-family: $font !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    line-height: 20px !important;
+  }
+
+  #tarteaucitronMainLineOffset .tarteaucitronAsk {
+    display: flex !important;
+    gap: 8px !important;
+    margin: 0 !important;
+  }
+
+  // Même ordre que le bandeau : Tout refuser puis Tout accepter
+  #tarteaucitronAllDenied {
+    @include btn-secondary;
+    order: 1;
+  }
+
+  #tarteaucitronAllAllowed {
+    @include btn-primary;
+    order: 2;
+  }
+
+  // Liste des services
+  .tarteaucitronBorder {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    padding: 0 24px 8px !important;
+    border: 0 !important;
+    background: $bg !important;
+  }
+
+  // Titre de catégorie (« Mesure d'audience »…)
+  .tarteaucitronTitle button {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 20px 0 8px !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: $text-2 !important;
+    font-family: $font !important;
+    font-size: 12px !important;
+    font-weight: 400 !important;
+    line-height: 16px !important;
+    letter-spacing: 0.04em !important;
+    text-align: left !important;
+    text-transform: uppercase !important;
+  }
+
+  .tarteaucitronPlus {
+    display: none !important;
+  }
+
+  .tarteaucitronLine {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px 24px !important;
+    margin: 0 !important;
+    padding: 16px 0 !important;
+    border: 0 !important;
+    border-top: 1px solid $border !important;
+    background: transparent !important;
+    color: $text !important;
+  }
+
+  .tarteaucitronName .tarteaucitronH3 {
+    font-weight: 400 !important;
+  }
+
+  // Cookies obligatoires : simple phrase d'information, en texte courant
+  #tarteaucitron #tarteaucitronServices_mandatory .tarteaucitronH3 {
+    margin: 0 !important;
+    color: $text-2 !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    line-height: 20px !important;
+  }
+
+  .tarteaucitronBorder .tarteaucitronName {
+    flex: 1 1 260px !important;
+    width: auto !important;
+    margin: 0 !important;
+    color: $text-2 !important;
+    font-family: $font !important;
+    font-size: 13px !important;
+    line-height: 20px !important;
+
+    .tarteaucitronH3 {
+      display: block !important;
+      font-family: $font !important;
+      margin-bottom: 4px !important;
+      color: $text !important;
+      font-size: 15px !important;
+      font-weight: 400 !important;
+      line-height: 22px !important;
+    }
+
+    // On garde seulement « En savoir plus » (page de confidentialité du
+    // service) : « Voir le site officiel » et son séparateur sont masqués
+    .tarteaucitronReadmoreSeparator,
+    .tarteaucitronReadmoreOfficial {
+      display: none !important;
+    }
+
+    a {
+      color: $accent !important;
+      font-family: $font !important;
+      font-size: 13px !important;
+      font-weight: 400 !important;
+      text-decoration: none !important;
+
+      &:hover {
+        text-decoration: underline !important;
+      }
+    }
+  }
+
+  // Autoriser / Interdire : sélecteur à deux positions, fond qui glisse sous le
+  // choix. État lu sur la ligne du service : .tarteaucitronIsAllowed →
+  // Autoriser (fond vert) ; sinon (Interdire ou pas encore choisi) → Interdire.
+  .tarteaucitronBorder .tarteaucitronAsk {
+    position: relative !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    margin: 0 !important;
+    padding: 3px !important;
+    border-radius: $radius-md !important;
+    background: $bg-muted !important;
+    isolation: isolate;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      z-index: 0;
+      width: calc(50% - 3px);
+      border-radius: 4px;
+      background: $bg;
+      box-shadow: 0 1px 2px rgba(0, 0, 46, 0.12);
+      transform: translateX(100%);
+      transition:
+        transform 0.4s $ease-out,
+        background-color 0.3s ease;
+    }
+
+    button {
+      position: relative;
+      z-index: 1;
+      margin: 0 !important;
+      padding: 6px 16px !important;
+      border: 0 !important;
+      background: transparent !important;
+      color: $text !important;
+      font-family: $font !important;
+      font-size: 13px !important;
+      font-weight: 400 !important;
+      line-height: 20px !important;
+      text-shadow: none !important;
+      opacity: 0.55;
+      transition: opacity 0.3s ease;
+    }
+  }
+
+  .tarteaucitronIsAllowed .tarteaucitronAsk::before {
+    transform: none;
+    background: $primary;
+  }
+
+  .tarteaucitronIsAllowed .tarteaucitronAsk .tarteaucitronAllow,
+  .tarteaucitronLine:not(.tarteaucitronIsAllowed) .tarteaucitronAsk .tarteaucitronDeny {
+    opacity: 1;
+  }
+
+  #tarteaucitronSave {
+    flex: none !important;
+    padding: 16px 24px !important;
+    border-top: 1px solid $border !important;
+    background: $bg !important;
+    text-align: right !important;
+  }
+
+  // tarteaucitron vise « button#tarteaucitronSaveButton » et son CSS est chargé
+  // après le nôtre : un id de plus pour passer devant
+  #tarteaucitronSave button#tarteaucitronSaveButton {
+    @include btn-primary;
+  }
+
+  @media screen and (max-width: 767px) {
+    #tarteaucitronAlertBig {
+      left: 16px !important;
+      right: 16px !important;
+      bottom: 16px !important;
+      width: auto !important;
+      max-width: none !important;
+      padding: 20px !important;
+    }
+
+    #tarteaucitronMainLineOffset {
+      padding: 20px !important;
+    }
+
+    .tarteaucitronBorder {
+      padding: 0 20px 8px !important;
+    }
+
+    #tarteaucitronSave {
+      padding: 16px 20px !important;
+    }
+
+    // tarteaucitron empile tout en pleine largeur sous 768 px (display: block) :
+    // on garde les deux boutons côte à côte et le sélecteur sur une ligne.
+    #tarteaucitron #tarteaucitronServices #tarteaucitronMainLineOffset .tarteaucitronAsk {
+      display: flex !important;
+      width: 100% !important;
+    }
+
+    #tarteaucitron #tarteaucitronServices #tarteaucitronMainLineOffset .tarteaucitronAsk button {
+      flex: 1 1 0 !important;
+      width: auto !important;
+    }
+
+    #tarteaucitron #tarteaucitronServices .tarteaucitronBorder .tarteaucitronAsk {
+      display: grid !important;
+      width: 100% !important;
+      text-align: center !important;
+    }
+
+    #tarteaucitron #tarteaucitronServices .tarteaucitronBorder .tarteaucitronAsk button {
+      display: block !important;
+      width: auto !important;
+      margin: 0 !important;
+    }
+
+    #tarteaucitron #tarteaucitronServices .tarteaucitronBorder ul .tarteaucitronLine {
+      padding: 16px 0 !important;
+    }
+
+    #tarteaucitron #tarteaucitronServices .tarteaucitronLine .tarteaucitronName,
+    #tarteaucitron #tarteaucitronServices .tarteaucitronLine .tarteaucitronName span {
+      width: auto !important;
+    }
+    // Cookies obligatoires : pas de choix à faire, pas de sélecteur
+    #tarteaucitron #tarteaucitronServices #tarteaucitronServices_mandatory .tarteaucitronAsk {
+      display: none !important;
+    }
+  }
+
+  // ---------- Animations (apparition / disparition) ----------
+  // Apparition : jouée quand tarteaucitron passe l'élément en display: block.
+  // Disparition : classe .is-closing posée par components/cookies.js juste
+  // avant que tarteaucitron masque l'élément.
+  #tarteaucitronAlertBig[style*="display: block"] {
+    animation: cookies-alert-in 0.5s $ease-out both;
+  }
+
+  #tarteaucitronAlertBig.is-closing {
+    animation: cookies-alert-out 0.25s ease-in both;
+  }
+
+  #tarteaucitron[style*="display: block"] {
+    animation: cookies-panel-in 0.45s $ease-out both;
+  }
+
+  #tarteaucitron.is-closing {
+    animation: cookies-panel-out 0.25s ease-in both;
+  }
+
+  #tarteaucitronBack[style*="display: block"] {
+    animation: cookies-fade-in 0.35s ease both;
+  }
+
+  #tarteaucitronBack.is-closing {
+    animation: cookies-fade-out 0.25s ease-in both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #tarteaucitronAlertBig,
+    #tarteaucitron,
+    #tarteaucitronBack {
+      animation: none !important;
+    }
+
+    .tarteaucitronBorder .tarteaucitronAsk::before {
+      transition: none;
+    }
+  }
+}
+
+@keyframes cookies-alert-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes cookies-alert-out {
+  to {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes cookies-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+}
+
+@keyframes cookies-panel-out {
+  to {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+@keyframes cookies-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes cookies-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+// Panneau ouvert : la page ne défile plus derrière (components/cookies.js)
+html.is-cookies-open {
+  overflow: hidden;
+  overscroll-behavior: none;
+  scrollbar-gutter: stable;
+}
+
+// tarteaucitron passe aussi <body> en « overflow: hidden; height: 100% » : le
+// body devient alors le conteneur de défilement et la nav collante (sticky) se
+// cale sur lui, elle remonte avec la page. Le blocage ci-dessus suffit.
+html body.tarteaucitron-modal-open,
+html body.tarteaucitron-modal-open-noscroll {
+  overflow: visible !important;
+  height: auto !important;
+}
+
+// tarteaucitron ajoute un voile flou blanc (pseudo-élément sur sa racine) quand
+// le panneau est ouvert : on le retire, le voile du site (#tarteaucitronBack) suffit.
+html body.tarteaucitron-modal-open div#tarteaucitronRoot::before,
+html body .tarteaucitronSize-middle.tarteaucitronBeforeVisible::before {
+  content: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}

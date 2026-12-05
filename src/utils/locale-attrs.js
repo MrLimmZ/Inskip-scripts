@@ -54,6 +54,8 @@ const EN = {
   "Nom de l'organisation": "Organization name",
   "Décrivez votre enjeu en quelques lignes": "Describe your challenge in a few lines",
   "Rechercher un article": "Search articles",
+  "Rechercher sur le site": "Search the site",
+  "Rechercher une mission, un secteur, une étude de cas…": "Search expertise, industries, case studies…",
   "nom@entreprise.com": "name@company.com",
   "Envoyer ma demande": "Send my request",
   "S'inscrire": "Subscribe",

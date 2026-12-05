@@ -11,7 +11,11 @@
 //     [data-menu-toggle]                           burger (aria-controls="mobile-menu")
 //     [data-mobile-menu]#mobile-menu               panneau plein écran (.is-open sur la racine seulement)
 //   Recherche :
-//     [data-search-open]                           mène au champ de recherche des ressources
+//     [data-mega-trigger="search"] + [data-mega-panel="search"]   méga-menu de recherche
+//                                                  (filtrage dans site-search.js)
+//     [data-search-open]                           ancien bouton : mène au champ de recherche des ressources
+//
+// ÉVÉNEMENT : "inskip:mega-open" émis sur le panneau à son ouverture.
 //
 // ÉTATS : .is-open sur le panneau ouvert (et ses descendants), sur le burger et le
 // menu mobile ; .is-active sur le déclencheur ouvert, l'onglet et le détail actifs ;
@@ -89,6 +93,7 @@ function setupMegaMenus(header) {
     if (switching || prefersReducedMotion()) entry.panel.classList.add("is-instant");
     else entry.panel.classList.remove("is-instant");
     current = entry;
+    entry.panel.dispatchEvent(new CustomEvent("inskip:mega-open"));
   };
 
   entries.forEach((entry) => {

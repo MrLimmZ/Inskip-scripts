@@ -106,7 +106,28 @@ footer nav ul {
   transform: scale(1.04);
 }
 
+// Variante data-hover-zoom="clip" : image arrondie sans bloc qui la masque (cartes du
+// blog). L'image se découpe elle-même pendant qu'elle grossit : ses bords et ses
+// coins restent en place, seule la photo zoome. Rayon : --zoom-radius (12px par défaut).
+// Découpe = (1 - 1 / 1.04) / 2 ≈ 1.923 % de chaque côté.
+[data-hover-zoom="clip"] {
+  clip-path: inset(0 round var(--zoom-radius, var(--_espacements---radius-lg, 12px)));
+  transition:
+    transform 0.6s $ease-out,
+    clip-path 0.6s $ease-out;
+}
+
+:hover > [data-hover-zoom="clip"],
+:focus-within > [data-hover-zoom="clip"] {
+  clip-path: inset(1.923% round calc(var(--zoom-radius, var(--_espacements---radius-lg, 12px)) / 1.04));
+}
+
 @media (prefers-reduced-motion: reduce) {
+  :hover > [data-hover-zoom="clip"],
+  :focus-within > [data-hover-zoom="clip"] {
+    clip-path: inset(0 round var(--zoom-radius, var(--_espacements---radius-lg, 12px)));
+  }
+
   [data-clients-case]:hover > img,
   [data-clients-case]:focus-within > img,
   :hover > [data-hover-zoom],

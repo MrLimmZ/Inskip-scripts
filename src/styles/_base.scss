@@ -15,3 +15,25 @@ a[role="tab"],
 .w-dropdown-toggle {
   text-decoration: none;
 }
+
+// Texte limité à N lignes, terminé par « … » (titres et descriptions de cartes).
+// À poser dans Webflow : data-line-clamp="2" (ou "3"…) sur le texte.
+[data-line-clamp] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--line-clamp, 2);
+  line-clamp: var(--line-clamp, 2);
+  overflow: hidden;
+}
+
+[data-line-clamp="1"] {
+  --line-clamp: 1;
+}
+
+[data-line-clamp="3"] {
+  --line-clamp: 3;
+}
+
+[data-line-clamp="4"] {
+  --line-clamp: 4;
+}

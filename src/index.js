@@ -34,10 +34,17 @@ import { initReveal } from "./animations/reveal.js";
 import { initParallax } from "./animations/parallax.js";
 import { initMissionHub } from "./sections/mission-hub.js";
 import { initHeaderTheme } from "./components/header-theme.js";
+import { initHeaderAway } from "./components/header-away.js";
 import { initSkipLink } from "./components/skip-link.js";
 import { initHeaderMenu } from "./components/header-menu.js";
+import { initSiteSearch } from "./components/site-search.js";
 import { initLangSwitch } from "./components/lang-switch.js";
 import { initSchema } from "./schema/page-schema.js";
+import { initCookies } from "./components/cookies.js";
+
+// Bandeau cookies le plus tôt possible : mode consentement Google « refusé »
+// avant tout traceur, puis tarteaucitron (components/cookies.js).
+initCookies();
 
 onReady(() => {
   // En tout premier : recrée les attributs data-* des composants (prop « Attribut JS »).
@@ -55,6 +62,7 @@ onReady(() => {
 
   // Composants
   initHeaderMenu();
+  initSiteSearch();
   initLangSwitch();
   initCollapses();
   initAccordions();
@@ -72,6 +80,7 @@ onReady(() => {
   // Sections animées (après les onglets : la scène déplace leur bloc)
   initMissionHub();
   initHeaderTheme();
+  initHeaderAway();
 
   // Animations
   initHeroIntro();
