@@ -10,6 +10,8 @@
 
 import { onReady } from "./utils/on-ready.js";
 import { initJsAttrs } from "./utils/js-attrs.js";
+import { initLocaleAttrs } from "./utils/locale-attrs.js";
+import { initLocaleLinks } from "./utils/locale-links.js";
 import { initCore } from "./core/core.js";
 import { initReadingTime } from "./content/reading-time.js";
 import { initTabOffers } from "./components/tab-offers.js";
@@ -32,11 +34,15 @@ import { initMissionHub } from "./sections/mission-hub.js";
 import { initHeaderTheme } from "./components/header-theme.js";
 import { initSkipLink } from "./components/skip-link.js";
 import { initHeaderMenu } from "./components/header-menu.js";
+import { initLangSwitch } from "./components/lang-switch.js";
 import { initSchema } from "./schema/page-schema.js";
 
 onReady(() => {
   // En tout premier : recrée les attributs data-* des composants (prop « Attribut JS »).
   initJsAttrs();
+  // Version EN : attributs que Webflow ne sait pas traduire (aria-label, placeholder…).
+  initLocaleAttrs();
+  initLocaleLinks();
   initCore();
   initSkipLink();
 
@@ -47,6 +53,7 @@ onReady(() => {
 
   // Composants
   initHeaderMenu();
+  initLangSwitch();
   initCollapses();
   initAccordions();
   initTabs();

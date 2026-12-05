@@ -43,7 +43,7 @@ const DICT = {
     "crumb.home": "Home",
     "crumb.blog": "Resources",
     "crumb.clients": "Our clients",
-    "crumb.missions": "Services",
+    "crumb.missions": "Expertise",
     "crumb.secteurs": "Industries",
     "crumb.equipe": "Our team",
   },
