@@ -13,3 +13,41 @@
   display: block !important;
 }
 
+// Menu qui dépasserait de l'écran : calé sur le bord droit de sa pastille.
+[data-filter-panel].is-align-right {
+  left: auto;
+  right: 0;
+}
+
+// Menu long : défile dans sa hauteur max, fondu en bas tant qu'il reste des options.
+[data-filter-panel] {
+  overscroll-behavior: contain;
+}
+
+// Dégradé collé en bas du menu (couleur du fond blanc du menu), pas un masque :
+// le fond reste opaque, on ne voit pas la page à travers.
+[data-filter-panel].is-open:not(.is-scroll-end)::after {
+  content: "";
+  position: sticky;
+  bottom: -8px; // descend sous la marge intérieure (8px) jusqu'au bord du menu
+  display: block;
+  height: 48px;
+  margin: -48px -8px 0; // pleine largeur, sans rallonger la liste
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff);
+  pointer-events: none;
+}
+
+// Chevron de la pastille : retourné quand le menu est ouvert.
+[data-filter-list] svg {
+  transition: transform 0.3s ease;
+}
+
+[data-filter-list][aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-filter-list] svg {
+    transition: none;
+  }
+}

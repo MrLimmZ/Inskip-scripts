@@ -14,7 +14,8 @@
 //     data-blog-categorie et data-filter-value (sur eux ou leurs enfants).
 //   Recherche texte : input [data-blog-search] (ou [data-filter-search]).
 //
-// ÉTAT : .is-active sur la pastille / option choisie, .is-open sur le menu ouvert,
+// ÉTAT : .is-active sur la pastille / option choisie, .is-open sur le menu ouvert
+// (.is-scroll-end quand sa liste est défilée jusqu'en bas, .is-align-right s'il dépasse de l'écran),
 // .is-filtered-out sur les éléments écartés (styles dans _filters.scss).
 // Émet l'événement "inskip:filtered" sur la section (repris par more.js).
 
@@ -82,11 +83,28 @@ function setupGroup(group) {
     });
   }
   toggles.forEach((toggle) => {
+    // Menu long : il défile lui-même (Lenis laisse passer la molette) ; .is-scroll-end
+    // retire le fondu du bas une fois arrivé en bas de la liste.
+    const panel = panelOf(toggle);
+    const updateEnd = () =>
+      panel?.classList.toggle("is-scroll-end", panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 2);
+    if (panel) {
+      panel.setAttribute("data-lenis-prevent", "");
+      panel.addEventListener("scroll", updateEnd, { passive: true });
+    }
     asButton(toggle, () => {
       const open = toggle.getAttribute("aria-expanded") !== "true";
       closeMenus(toggle);
       toggle.setAttribute("aria-expanded", String(open));
-      setState(panelOf(toggle), "is-open", open);
+      setState(panel, "is-open", open);
+      if (open) {
+        // Pas la place à droite : le menu s'aligne sur le bord droit de la pastille.
+        panel?.classList.remove("is-align-right");
+        if (panel && panel.getBoundingClientRect().right > document.documentElement.clientWidth - 8) {
+          panel.classList.add("is-align-right");
+        }
+        requestAnimationFrame(updateEnd);
+      }
     });
   });
   document.addEventListener("click", (e) => {
