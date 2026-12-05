@@ -5,3 +5,13 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+// Liens-blocs et liens-boutons (pastilles, onglets, cartes…) : jamais soulignés.
+// Les liens dans le texte courant gardent leur soulignement.
+a.w-inline-block,
+a.w-button,
+a[role="button"],
+a[role="tab"],
+.w-dropdown-toggle {
+  text-decoration: none;
+}

@@ -25,6 +25,7 @@ import { initMore } from "./components/more.js";
 import { initSliders } from "./components/slider.js";
 import { initMarquees } from "./components/marquee.js";
 import { initOfficeLists } from "./components/office-list.js";
+import { initMemberPanel } from "./components/member-panel.js";
 import { initShare } from "./components/share.js";
 import { initTextReveal } from "./animations/text-reveal.js";
 import { initHeroIntro } from "./animations/hero-intro.js";
@@ -63,6 +64,7 @@ onReady(() => {
   initSliders();
   initMarquees();
   initOfficeLists();
+  initMemberPanel();
   initShare();
 
   // Sections animées (après les onglets : la scène déplace leur bloc)

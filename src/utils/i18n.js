@@ -29,6 +29,10 @@ const DICT = {
     "crumb.missions": "Missions",
     "crumb.secteurs": "Secteurs",
     "crumb.equipe": "Notre équipe",
+    "member.close": "Fermer le profil",
+    "member.prev": "Membre précédent : {name}",
+    "member.next": "Membre suivant : {name}",
+    "member.linkedin": "Profil LinkedIn de {name} (nouvel onglet)",
   },
   en: {
     "menu.open": "Open menu",
@@ -46,6 +50,10 @@ const DICT = {
     "crumb.missions": "Expertise",
     "crumb.secteurs": "Industries",
     "crumb.equipe": "Our team",
+    "member.close": "Close profile",
+    "member.prev": "Previous member: {name}",
+    "member.next": "Next member: {name}",
+    "member.linkedin": "{name}'s LinkedIn profile (new tab)",
   },
 };
 

@@ -15,6 +15,16 @@
   }
 }
 
+// Option data-slider-bleed sur la fenêtre : elle déborde jusqu'aux bords de l'écran
+// (et non du conteneur max-width), la 1re carte reste alignée sur le contenu.
+// La section parente garde overflow: hidden.
+[data-slider-viewport][data-slider-bleed] {
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  padding-left: calc(50vw - 50%);
+  padding-right: calc(50vw - 50%);
+}
+
 [data-slider-prev],
 [data-slider-next] {
   &[aria-disabled="true"] {

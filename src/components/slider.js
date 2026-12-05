@@ -5,7 +5,8 @@
 //
 // STRUCTURE (attributs à poser dans Webflow) :
 //   [data-slider]                    conteneur
-//     [data-slider-viewport]         zone qui défile (facultatif)
+//     [data-slider-viewport]         zone qui défile (facultatif) ; avec data-slider-bleed,
+//                                    elle déborde jusqu'aux bords de l'écran (_slider.scss)
 //     [data-slider-track]            rangée de cartes (facultatif : sinon la liste CMS)
 //     [data-slider-prev] / [data-slider-next]   boutons
 //     [data-slider-count]            compteur « 01 / 06 » (facultatif)
@@ -124,7 +125,8 @@ function setupSlider(slider) {
     syncPadding();
     update();
   };
-  if (typeof ResizeObserver !== "undefined") new ResizeObserver(onResize).observe(scroller);
+  // border-box : avec data-slider-bleed, seul le padding varie avec la fenêtre.
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(onResize).observe(scroller, { box: "border-box" });
   onResize();
 }
 

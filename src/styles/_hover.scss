@@ -75,7 +75,30 @@ footer nav ul {
   }
 }
 
+// Bureaux du footer (liens vers leur page) : le nom passe au vert, léger glissement.
+[data-footer-office] {
+  > :first-child {
+    transition:
+      color 0.35s ease,
+      transform 0.35s $ease-out;
+  }
+
+  &:hover > :first-child,
+  &:focus-visible > :first-child {
+    color: var(--_primitives---green-500, #dae94f);
+    transform: translateX(6px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  [data-footer-office] > :first-child {
+    transition: none;
+  }
+
+  [data-footer-office]:hover > :first-child {
+    transform: none;
+  }
+
   .btn-split:hover > :last-child svg {
     animation: none;
   }

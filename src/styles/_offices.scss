@@ -1,3 +1,5 @@
+@use "sass:list";
+
 // src/styles/_offices.scss — carte des bureaux (components/office-list.js), comme le prototype :
 // repères qui surgissent, liaisons qui se dessinent, onde sur le repère courant.
 
@@ -81,6 +83,34 @@ $ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   &.is-current > :first-child::after {
     animation: office-ping 1.6s ease-out infinite;
+  }
+}
+
+// Position des repères selon la variante du composant « Pin carte ».
+// Dans le composant « Carte des bureaux », Webflow publie l'attribut de variante
+// mais pas la classe w-variant-… dont dépend son CSS : tous les repères
+// tombaient sur Paris. Mêmes valeurs que les variantes du Designer.
+$office-pins: (
+  "berlin": (8.68%, 41.64%, right),
+  "casablanca": (67.68%, 24.79%, right),
+  "duba": (89.14%, 75.21%, left),
+);
+
+@each $variant, $pos in $office-pins {
+  .map-pin[data-wf--pin-carte--variant="#{$variant}"] {
+    top: list.nth($pos, 1);
+    left: list.nth($pos, 2);
+
+    @if list.nth($pos, 3) == right {
+      .map-label {
+        left: 30px;
+        right: auto;
+
+        @media screen and (max-width: 767px) {
+          left: 20px;
+        }
+      }
+    }
   }
 }
 

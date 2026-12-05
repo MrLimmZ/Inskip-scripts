@@ -1,0 +1,304 @@
+// src/components/member-panel.js — fiche d'un membre dans un panneau latéral (page Équipe).
+//
+// STRUCTURE (attributs à poser dans Webflow, dans chaque élément de la liste CMS Membres) :
+//   [data-equipe-member]            carte d'un membre (lien)
+//     data-equipe-slug="<slug>"     slug de la fiche (lié au champ Slug)
+//     img                           portrait (repli si pas de visuel)
+//     h3 / [data-equipe-name]       nom ; [data-equipe-role] ou p suivant = rôle
+//   [data-equipe-data]              bloc masqué, frère de la carte, avec la fiche :
+//     img[data-equipe-visuel]       visuel large du haut de la fiche (champ « Visuel fiche »)
+//     [data-equipe-bio]             texte riche : « Expertise », « Expérience passée »…
+//                                   (paragraphe en gras seul = titre de rubrique)
+//     a[data-equipe-linkedin]       lien LinkedIn
+//     [data-equipe-tag]             pastilles d'expertise (liste imbriquée « Expertises »)
+// Les pages membres ne sont pas publiées : tout est lu sur la page Équipe.
+// Le panneau est créé par le script (styles : _member-panel.scss).
+// ÉTAT : .is-open sur [data-member-panel] ; html.is-member-open pendant l'ouverture ;
+// .has-visual sur le panneau quand le visuel large est affiché.
+// L'adresse prend ?membre=<slug> : une fiche s'ouvre directement depuis un lien.
+
+import { t } from "../utils/i18n.js";
+import { getLenis } from "../core/core.js";
+import { prefersReducedMotion } from "../utils/motion.js";
+
+const PARAM = "membre";
+const FOCUSABLE = "a[href], button:not([disabled]), [tabindex]:not([tabindex='-1'])";
+
+const ICONS = {
+  close: '<path d="M3 3L13 13M13 3L3 13"/>',
+  prev: '<path d="M15 8H1M6 13L1 8L6 3"/>',
+  next: '<path d="M1 8H15M10 13L15 8L10 3"/>',
+  linkedin: '<path d="M1.5 1.5H14.5V14.5H1.5V1.5Z"/><path d="M5 7V11M5 5V5.1M8 11V7M8 8.5C8 7.5 9 7 10 7C11 7 11 8 11 8.5V11"/>',
+};
+const icon = (name) =>
+  `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" aria-hidden="true">${ICONS[name]}</svg>`;
+
+// « Camille Huyghues Despointes » -> « Camille H. » (boutons précédent / suivant).
+const shortName = (name) => {
+  const [first, ...rest] = name.split(" ");
+  return rest.length ? `${first} ${rest[0].charAt(0).toUpperCase()}.` : first;
+};
+
+const text = (el) => (el ? el.textContent.replace(/\s+/g, " ").trim() : "");
+
+// ---------- Données ----------
+
+function cardData(card) {
+  const name = card.querySelector("[data-equipe-name], h3, h2, h4");
+  const role = card.querySelector("[data-equipe-role]") || name?.nextElementSibling;
+  const img = card.querySelector("img");
+  return {
+    slug: card.getAttribute("data-equipe-slug") || "",
+    name: text(name),
+    role: text(role),
+    photo: img?.currentSrc || img?.src || "",
+  };
+}
+
+// Fiche complète lue dans le bloc masqué [data-equipe-data] de la carte.
+function memberData(card) {
+  const data = card.parentElement?.querySelector("[data-equipe-data]");
+  const visuel = data?.querySelector("img[data-equipe-visuel]");
+  const linkedin = data?.querySelector("[data-equipe-linkedin]")?.getAttribute("href") || "";
+  return {
+    visual: visuel && !visuel.classList.contains("w-dyn-bind-empty") ? visuel.getAttribute("src") || "" : "",
+    tags: [...(data?.querySelectorAll("[data-equipe-tag]") || [])].map(text).filter(Boolean),
+    sections: bioSections(data?.querySelector("[data-equipe-bio]")),
+    linkedin: linkedin && linkedin !== "#" ? linkedin : "",
+  };
+}
+
+// Texte riche -> rubriques { title, nodes } : un paragraphe entièrement en gras
+// ouvre une rubrique, les éléments suivants en sont le contenu.
+function bioSections(rich) {
+  if (!rich) return [];
+  const sections = [];
+  let current = null;
+  [...rich.children].forEach((el) => {
+    const strong = el.tagName === "P" && el.children.length === 1 && el.firstElementChild.tagName === "STRONG";
+    if (strong && text(el) === text(el.firstElementChild)) {
+      current = { title: text(el), nodes: [] };
+      sections.push(current);
+      return;
+    }
+    if (!text(el)) return;
+    if (!current) {
+      current = { title: "", nodes: [] };
+      sections.push(current);
+    }
+    current.nodes.push(el.cloneNode(true));
+  });
+  return sections.filter((s) => s.nodes.length);
+}
+
+// ---------- Panneau ----------
+
+function buildPanel() {
+  const panel = document.createElement("div");
+  panel.className = "member-panel";
+  panel.setAttribute("data-member-panel", "");
+  panel.hidden = true;
+  panel.innerHTML = `
+    <div class="member-panel-scrim" data-member-close></div>
+    <div class="member-panel-dialog" role="dialog" aria-modal="true" aria-labelledby="member-panel-name" tabindex="-1">
+      <div class="member-panel-head">
+        <img class="member-panel-photo" alt="" />
+        <button type="button" class="member-panel-close" data-member-close aria-label="${t("member.close")}">${icon("close")}</button>
+        <div class="member-panel-id">
+          <p class="member-panel-role"></p>
+          <h2 class="member-panel-name" id="member-panel-name"></h2>
+        </div>
+      </div>
+      <div class="member-panel-body" data-lenis-prevent>
+        <div class="member-panel-tags"></div>
+        <div class="member-panel-sections" aria-live="polite"></div>
+      </div>
+      <div class="member-panel-foot">
+        <button type="button" class="member-panel-nav" data-member-prev>${icon("prev")}<span></span></button>
+        <a class="member-panel-linkedin" target="_blank" rel="noopener">${icon("linkedin")}</a>
+        <button type="button" class="member-panel-nav" data-member-next><span></span>${icon("next")}</button>
+      </div>
+    </div>`;
+  document.body.appendChild(panel);
+  return panel;
+}
+
+export function initMemberPanel(root = document) {
+  const cards = () => [...root.querySelectorAll("[data-equipe-member][data-equipe-slug]")].filter((c) => c.getAttribute("data-equipe-slug"));
+  if (!cards().length) return;
+
+  // Les cartes ne mènent à aucune page : bouton qui ouvre le panneau.
+  cards().forEach((card) => {
+    card.setAttribute("role", "button");
+    card.setAttribute("aria-haspopup", "dialog");
+  });
+
+  const panel = buildPanel();
+  const dialog = panel.querySelector('[role="dialog"]');
+  const el = {
+    photo: panel.querySelector(".member-panel-photo"),
+    role: panel.querySelector(".member-panel-role"),
+    name: panel.querySelector(".member-panel-name"),
+    tags: panel.querySelector(".member-panel-tags"),
+    sections: panel.querySelector(".member-panel-sections"),
+    body: panel.querySelector(".member-panel-body"),
+    linkedin: panel.querySelector(".member-panel-linkedin"),
+    prev: panel.querySelector("[data-member-prev]"),
+    next: panel.querySelector("[data-member-next]"),
+  };
+
+  let current = null; // carte affichée
+  let opener = null; // élément à refocaliser à la fermeture
+  let closeTimer = null;
+
+  // Cartes visibles (filtre par bureau appliqué), dans l'ordre de la grille.
+  const visibleCards = () => cards().filter((c) => !c.closest(".is-filtered-out"));
+
+  function setNav(button, card) {
+    button.hidden = !card;
+    if (!card) return;
+    const { name } = cardData(card);
+    button.querySelector("span").textContent = shortName(name);
+    button.setAttribute("aria-label", t(button === el.prev ? "member.prev" : "member.next", { name }));
+    button.onclick = () => show(card);
+  }
+
+  function renderSections(data) {
+    el.tags.replaceChildren(
+      ...data.tags.map((tag) => {
+        const span = document.createElement("span");
+        span.className = "member-panel-tag";
+        span.textContent = tag;
+        return span;
+      }),
+    );
+    el.tags.hidden = !data.tags.length;
+    el.sections.replaceChildren(
+      ...data.sections.map((section) => {
+        const block = document.createElement("section");
+        block.className = "member-panel-section";
+        if (section.title) {
+          const title = document.createElement("h3");
+          title.className = "member-panel-section-title";
+          title.textContent = section.title;
+          block.appendChild(title);
+        }
+        const content = document.createElement("div");
+        content.className = "member-panel-section-text";
+        content.append(...section.nodes.map((n) => n.cloneNode(true)));
+        block.appendChild(content);
+        return block;
+      }),
+    );
+  }
+
+  function show(card) {
+    current = card;
+    const base = cardData(card);
+    const data = memberData(card);
+    el.name.textContent = base.name;
+    el.role.textContent = base.role;
+    // Visuel large de la fiche, sinon le portrait de la carte.
+    el.photo.src = data.visual || base.photo;
+    el.photo.alt = "";
+    panel.classList.toggle("has-visual", Boolean(data.visual));
+    renderSections(data);
+    el.body.scrollTop = 0;
+    if (data.linkedin) {
+      el.linkedin.href = data.linkedin;
+      el.linkedin.setAttribute("aria-label", t("member.linkedin", { name: base.name }));
+    }
+    el.linkedin.hidden = !data.linkedin;
+
+    const list = visibleCards();
+    const i = list.indexOf(card);
+    setNav(el.prev, i > 0 ? list[i - 1] : null);
+    setNav(el.next, i >= 0 && i < list.length - 1 ? list[i + 1] : null);
+
+    const url = new URL(window.location.href);
+    url.searchParams.set(PARAM, base.slug);
+    history.replaceState(history.state, "", url);
+  }
+
+  function open(card, trigger = card) {
+    clearTimeout(closeTimer);
+    opener = trigger;
+    show(card);
+    panel.hidden = false;
+    // Laisse le navigateur poser l'état fermé avant d'animer l'ouverture.
+    requestAnimationFrame(() => requestAnimationFrame(() => panel.classList.add("is-open")));
+    document.documentElement.classList.add("is-member-open");
+    getLenis()?.stop();
+    dialog.focus({ preventScroll: true });
+  }
+
+  function close() {
+    if (!current) return;
+    current = null;
+    panel.classList.remove("is-open");
+    document.documentElement.classList.remove("is-member-open");
+    getLenis()?.start();
+    const url = new URL(window.location.href);
+    url.searchParams.delete(PARAM);
+    history.replaceState(history.state, "", url);
+    closeTimer = setTimeout(() => (panel.hidden = true), prefersReducedMotion() ? 0 : 400);
+    opener?.focus({ preventScroll: true });
+  }
+
+  // Clic sur une carte : toujours le panneau, jamais une autre page ni un onglet.
+  root.addEventListener("click", (e) => {
+    const card = e.target.closest("[data-equipe-member][data-equipe-slug]");
+    if (!card) return;
+    e.preventDefault();
+    open(card);
+  });
+
+  // Clic molette : pas d'ouverture dans un nouvel onglet.
+  root.addEventListener("auxclick", (e) => {
+    if (e.target.closest("[data-equipe-member][data-equipe-slug]")) e.preventDefault();
+  });
+
+  // Espace sur une carte (role="button") : ouvre aussi le panneau.
+  root.addEventListener("keydown", (e) => {
+    const card = e.key === " " && e.target.closest("[data-equipe-member][data-equipe-slug]");
+    if (!card) return;
+    e.preventDefault();
+    open(card);
+  });
+
+  panel.addEventListener("click", (e) => {
+    if (e.target.closest("[data-member-close]")) close();
+  });
+
+  // Échap, flèches gauche / droite, focus gardé dans le panneau.
+  document.addEventListener("keydown", (e) => {
+    if (!current) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      close();
+    } else if (e.key === "ArrowLeft" && !el.prev.hidden && !e.target.closest("input, textarea")) {
+      el.prev.click();
+    } else if (e.key === "ArrowRight" && !el.next.hidden && !e.target.closest("input, textarea")) {
+      el.next.click();
+    } else if (e.key === "Tab") {
+      const items = [...dialog.querySelectorAll(FOCUSABLE)].filter((n) => !n.closest("[hidden]"));
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  // Lien direct : /equipe?membre=<slug>
+  const initial = new URL(window.location.href).searchParams.get(PARAM);
+  if (initial) {
+    const card = cards().find((c) => c.getAttribute("data-equipe-slug") === initial);
+    if (card) open(card, null);
+  }
+}

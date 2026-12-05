@@ -34,10 +34,25 @@ header[data-header].has-theme-switch {
   }
 
   // Bouton de méga-menu ouvert : souligné, chevron retourné (prototype).
+  // Le trait est un ::after en fondu : une bordure transparente animée
+  // laissait voir un trait blanc au chargement (transition depuis la
+  // couleur du texte).
   [data-mega-trigger] {
+    position: relative;
     padding: 8px 0 4px;
-    border-bottom: 1px solid transparent;
-    transition: border-color 0.3s ease;
+
+    &::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: var(--_thème---border-subtle);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
 
     // Focus clavier : contour fin plutôt que l'anneau épais du navigateur ;
     // rien au clic souris.
@@ -57,7 +72,9 @@ header[data-header].has-theme-switch {
     }
 
     &.is-active {
-      border-bottom-color: var(--_thème---border-subtle);
+      &::after {
+        opacity: 1;
+      }
 
       svg,
       img {

@@ -7,6 +7,9 @@
 //     [data-office-link]        une liaison entre bureaux (se dessine à l'entrée)
 //   [data-office-list]          liste facultative, dans la même section que la carte
 //     [data-office-row]         une ligne (sinon : 1er enfant de chaque item CMS)
+//       data-office="<slug>"    slug du bureau (lié au champ Slug) : la ligne mène à
+//                               /bureaux/<slug> (le lien « page de l'item » de Webflow
+//                               sort en « # » sur ces listes)
 // OPTIONS :
 //   data-office-current="Paris" sur la carte (prop « Ville active ») : bureau mis en
 //                               avant quand la carte n'a pas de liste (page d'un bureau)
@@ -19,6 +22,7 @@
 
 import { setState, topLevelItems } from "../utils/state.js";
 import { prefersReducedMotion } from "../utils/motion.js";
+import { getLocale } from "../utils/i18n.js";
 
 const normalize = (str) =>
   (str || "")
@@ -35,6 +39,14 @@ function rowForPin(pin, rows) {
   const city = pinCity(pin);
   if (!city) return null;
   return rows.find((row) => normalize(row.textContent).startsWith(city)) || null;
+}
+
+// Ligne-lien sans adresse (« # ») : page du bureau d'après son slug.
+function linkRow(row) {
+  const slug = row.getAttribute("data-office");
+  const href = row.getAttribute("href");
+  if (row.tagName !== "A" || !slug || (href && href !== "#")) return;
+  row.setAttribute("href", `${getLocale().prefix}/bureaux/${encodeURIComponent(slug)}`);
 }
 
 // Repères qui apparaissent quand la carte entre à l'écran.
@@ -108,6 +120,7 @@ export function initOfficeLists(root = document) {
     }
 
     rows.forEach((row) => {
+      linkRow(row);
       row.addEventListener("pointerenter", () => setCurrent(row));
       row.addEventListener("focusin", () => setCurrent(row));
     });
