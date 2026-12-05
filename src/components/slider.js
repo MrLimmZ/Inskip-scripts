@@ -11,6 +11,7 @@
 //     [data-slider-prev] / [data-slider-next]   boutons
 //     [data-slider-count]            compteur « 01 / 06 » (facultatif)
 //     [data-slider-bar]              barre de progression ; son 1er enfant est le remplissage
+//                                    (sans enfant : l'élément lui-même est le remplissage)
 // La zone qui défile reçoit .is-slider (styles dans _slider.scss). Si tout tient
 // à l'écran, le conteneur reçoit .is-static et les boutons sont masqués.
 //
@@ -46,7 +47,12 @@ function findScroller(slider) {
 function setupSlider(slider) {
   const scroller = findScroller(slider);
   if (!scroller) return;
-  const track = slider.querySelector("[data-slider-track]") || scroller;
+  // Rangée de cartes : [data-slider-track], sinon la liste CMS dans la zone qui
+  // défile (si la zone est le wrapper w-dyn-list, ses cartes sont un niveau plus bas).
+  const track = slider.querySelector("[data-slider-track]") || scroller.querySelector(".w-dyn-items") || scroller;
+  // Cartes un niveau plus bas que la zone qui défile : le scroll-snap se cale
+  // sur elles (_slider.scss), pas sur la liste entière.
+  if (track !== scroller) track.classList.add("is-slider-track");
   const prev = slider.querySelector("[data-slider-prev]");
   const next = slider.querySelector("[data-slider-next]");
   const count = slider.querySelector("[data-slider-count]");
@@ -74,11 +80,13 @@ function setupSlider(slider) {
     if (prev) prev.setAttribute("aria-disabled", String(isStatic || scroller.scrollLeft <= 2));
     if (next) next.setAttribute("aria-disabled", String(isStatic || scroller.scrollLeft >= max - 2));
 
-    const index = Math.min(total, Math.round(scroller.scrollLeft / (stepSize() || 1)) + 1);
+    // En bout de course, le compteur finit sur la dernière carte (« 05 / 05 »).
+    const atEnd = !isStatic && scroller.scrollLeft >= max - 2;
+    const index = atEnd ? total : Math.min(total, Math.round(scroller.scrollLeft / (stepSize() || 1)) + 1);
     if (count && total) {
       count.textContent = `${pad(isStatic ? total : index)} / ${pad(total)}`;
     }
-    if (fill && fill !== bar) {
+    if (fill) {
       const visible = scroller.scrollWidth ? scroller.clientWidth / scroller.scrollWidth : 1;
       fill.style.width = `${Math.min(100, (visible + progress * (1 - visible)) * 100)}%`;
     }
@@ -288,7 +296,7 @@ function setupTrack(slider) {
     current = Math.max(0, Math.min(items.length - 1, index));
     layout();
     if (count) count.textContent = `${pad(current + 1)} / ${pad(items.length)}`;
-    if (fill && fill !== bar) fill.style.width = `${((current + 1) / items.length) * 100}%`;
+    if (fill) fill.style.width = `${((current + 1) / items.length) * 100}%`;
     if (prev) prev.setAttribute("aria-disabled", String(current === 0));
     if (next) next.setAttribute("aria-disabled", String(current === items.length - 1));
   }

@@ -10,7 +10,8 @@
   }
 
   > *,
-  [data-slider-track] > * {
+  [data-slider-track] > *,
+  .is-slider-track > * {
     scroll-snap-align: start;
   }
 }
@@ -41,6 +42,14 @@
   margin-right: calc(50% - 50vw);
   padding-left: calc(50vw - 50%);
   padding-right: calc(50vw - 50%);
+}
+
+// Cartes dans une liste CMS (.is-slider-track, posé par slider.js) : la liste prend
+// la largeur de ses cartes, pour que la marge de droite existe aussi après la
+// dernière carte (sinon elle colle au bord de l'écran en fin de défilement).
+.is-slider > .is-slider-track {
+  width: max-content;
+  min-width: 100%;
 }
 
 [data-slider-prev],
