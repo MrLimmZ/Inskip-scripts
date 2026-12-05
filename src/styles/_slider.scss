@@ -15,6 +15,24 @@
   }
 }
 
+// Glisser à la souris (slider.js) : main ouverte, puis fermée pendant le geste.
+// Pendant le geste, le scroll-snap est coupé (sinon la rangée saute de carte en
+// carte sous le curseur) et le texte n'est pas sélectionné.
+.is-slider.is-draggable {
+  cursor: grab;
+}
+
+.is-slider.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+  user-select: none;
+
+  a {
+    cursor: grabbing;
+  }
+}
+
 // Option data-slider-bleed sur la fenêtre : elle déborde jusqu'aux bords de l'écran
 // (et non du conteneur max-width), la 1re carte reste alignée sur le contenu.
 // La section parente garde overflow: hidden.
@@ -55,6 +73,13 @@ $trace: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
     will-change: transform;
     touch-action: pan-y;
     cursor: grab;
+  }
+
+  // Pendant le glisser, la rangée suit le geste sans délai.
+  [data-slider-track].is-dragging {
+    transition: none;
+    cursor: grabbing;
+    user-select: none;
   }
 
   [data-slider-track] > * {

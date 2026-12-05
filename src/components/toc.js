@@ -9,6 +9,8 @@
 // Article : si [data-res-toc-list] n'a pas de liens, ils sont générés depuis les
 // titres h2 du corps [data-res-body] (un id est ajouté à chaque h2). Sans h2, le
 // bloc sommaire est masqué (.is-hidden).
+// Les intitulés générés sont limités à 2 lignes, terminés par « … »
+// (OPTION : data-res-toc-lines="3" sur le bloc sommaire pour en garder plus).
 // ÉTAT : .is-active sur le lien de la section visible, .is-open sur la liste
 // (et le chevron) quand le sommaire mobile est déplié.
 
@@ -33,7 +35,13 @@ function buildArticleLinks(toc, list) {
     a.href = `#${h.id}`;
     a.className = "res-t-toc-link";
     a.setAttribute("data-toc-link", "");
-    a.textContent = h.textContent.trim();
+    // Texte dans un span : la limite de lignes y est posée (sur le lien,
+    // la ligne coupée resterait visible dans son padding).
+    const label = document.createElement("span");
+    label.setAttribute("data-line-clamp", toc.getAttribute("data-res-toc-lines") || "2");
+    label.textContent = h.textContent.trim();
+    a.title = label.textContent; // titre complet au survol
+    a.appendChild(label);
     list.appendChild(a);
   });
 }

@@ -70,6 +70,7 @@ function setupSlider(slider) {
     const progress = isStatic ? 1 : Math.min(1, Math.max(0, scroller.scrollLeft / max));
     const total = cards().length;
 
+    scroller.classList.toggle("is-draggable", !isStatic);
     if (prev) prev.setAttribute("aria-disabled", String(isStatic || scroller.scrollLeft <= 2));
     if (next) next.setAttribute("aria-disabled", String(isStatic || scroller.scrollLeft >= max - 2));
 
@@ -103,6 +104,8 @@ function setupSlider(slider) {
     });
   });
 
+  setupMouseDrag(slider, scroller, cards);
+
   let ticking = false;
   scroller.addEventListener(
     "scroll",
@@ -128,6 +131,108 @@ function setupSlider(slider) {
   // border-box : avec data-slider-bleed, seul le padding varie avec la fenêtre.
   if (typeof ResizeObserver !== "undefined") new ResizeObserver(onResize).observe(scroller, { box: "border-box" });
   onResize();
+}
+
+// ---------- Glisser à la souris (sliders à défilement natif) ----------
+// Au doigt et au trackpad, le défilement natif suffit. À la souris : la rangée
+// suit le curseur, puis se cale sur la carte la plus proche en tenant compte
+// de l'élan du geste (au moins une carte si le geste est franc).
+// ÉTAT : .is-draggable sur la zone qui défile (curseur main), .is-dragging pendant le geste.
+
+const DRAG_START = 5; // px avant de considérer que c'est un glisser (sinon : clic)
+const DRAG_SWIPE = 40; // px : au-delà, on avance d'au moins une carte
+const DRAG_MOMENTUM = 180; // ms d'élan projetés après le relâché
+
+// Supprime le clic qui suit un glisser (sinon le lien de la carte s'ouvre).
+function blockNextClick(el) {
+  const block = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  el.addEventListener("click", block, { capture: true, once: true });
+  setTimeout(() => el.removeEventListener("click", block, { capture: true }), 0);
+}
+
+function setupMouseDrag(slider, scroller, cards) {
+  scroller.querySelectorAll("a, img").forEach((el) => el.setAttribute("draggable", "false"));
+
+  let drag = null;
+
+  // Positions de défilement où chaque carte est calée (même règle que le scroll-snap).
+  function snapPoints() {
+    const box = scroller.getBoundingClientRect();
+    const pad = parseFloat(getComputedStyle(scroller).scrollPaddingLeft) || 0;
+    const max = scroller.scrollWidth - scroller.clientWidth;
+    return cards().map((card) => {
+      const left = card.getBoundingClientRect().left - box.left + scroller.scrollLeft - pad;
+      return Math.max(0, Math.min(max, left));
+    });
+  }
+
+  function end() {
+    if (!drag) return;
+    const { moving, startScroll, velocity, pointerId } = drag;
+    drag = null;
+    if (!moving) return;
+    if (scroller.hasPointerCapture(pointerId)) scroller.releasePointerCapture(pointerId);
+    blockNextClick(scroller);
+
+    const points = snapPoints();
+    const projected = scroller.scrollLeft - velocity * DRAG_MOMENTUM;
+    const nearest = (x) => points.reduce((best, p) => (Math.abs(p - x) < Math.abs(best - x) ? p : best), points[0] ?? 0);
+    let target = nearest(projected);
+    // Geste franc mais retombé sur la carte de départ : on avance d'une carte.
+    const delta = scroller.scrollLeft - startScroll;
+    if (target === nearest(startScroll) && Math.abs(delta) > DRAG_SWIPE) {
+      const i = points.indexOf(target) + (delta > 0 ? 1 : -1);
+      target = points[Math.max(0, Math.min(points.length - 1, i))];
+    }
+
+    // Le scroll-snap reste coupé jusqu'à la fin du défilement animé.
+    const done = () => {
+      scroller.removeEventListener("scrollend", done);
+      clearTimeout(timer);
+      scroller.classList.remove("is-dragging");
+    };
+    const timer = setTimeout(done, 700);
+    scroller.addEventListener("scrollend", done);
+    scroller.scrollTo({ left: target, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  }
+
+  scroller.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    if (slider.classList.contains("is-static")) return;
+    drag = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startScroll: scroller.scrollLeft,
+      lastX: e.clientX,
+      lastT: e.timeStamp,
+      velocity: 0,
+      moving: false,
+    };
+  });
+
+  scroller.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    const dx = e.clientX - drag.startX;
+    if (!drag.moving) {
+      if (Math.abs(dx) < DRAG_START) return;
+      drag.moving = true;
+      // Capture seulement une fois le glisser lancé : un simple clic garde sa cible.
+      scroller.setPointerCapture(e.pointerId);
+      scroller.classList.add("is-dragging");
+    }
+    const dt = e.timeStamp - drag.lastT;
+    if (dt > 0) drag.velocity = drag.velocity * 0.6 + ((e.clientX - drag.lastX) / dt) * 0.4;
+    drag.lastX = e.clientX;
+    drag.lastT = e.timeStamp;
+    scroller.scrollLeft = drag.startScroll - dx;
+  });
+
+  scroller.addEventListener("pointerup", end);
+  scroller.addEventListener("pointercancel", end);
+  scroller.addEventListener("lostpointercapture", end);
 }
 
 // ---------- Mode piste (data-slider-wave) ----------
@@ -211,20 +316,58 @@ function setupTrack(slider) {
     item.addEventListener("focusin", () => k !== current && go(k));
   });
 
-  // Balayage horizontal au doigt ou à la souris.
+  // Glisser au doigt ou à la souris : la rangée suit le geste, puis se cale
+  // sur la carte la plus proche (au moins une carte si le geste est franc).
+  // ÉTAT : .is-dragging sur la rangée pendant le geste (transition coupée).
+  let dragging = false;
+  let pointerId = null;
+  const cardStep = () => (items.length > 1 ? items[1].offsetLeft - items[0].offsetLeft : scroller.clientWidth);
+
   scroller.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
     startX = e.clientX;
+    pointerId = e.pointerId;
+    dragging = false;
     moved = false;
   });
-  scroller.addEventListener("pointerup", (e) => {
-    if (startX === null) return;
+  scroller.addEventListener("pointermove", (e) => {
+    if (startX === null || e.pointerId !== pointerId) return;
+    const dx = e.clientX - startX;
+    if (!dragging) {
+      if (Math.abs(dx) < DRAG_START) return;
+      dragging = true;
+      // Capture seulement une fois le glisser lancé : un simple clic garde sa cible.
+      scroller.setPointerCapture(e.pointerId);
+      track.classList.add("is-dragging");
+    }
+    // Résistance aux deux bouts de la rangée.
+    const atEdge = (dx > 0 && current === 0) || (dx < 0 && current === items.length - 1);
+    track.style.transform = `translate3d(${(shift + (atEdge ? dx / 3 : dx)).toFixed(1)}px, 0, 0)`;
+  });
+  const release = (e) => {
+    if (startX === null || e.pointerId !== pointerId) return;
     const dx = e.clientX - startX;
     startX = null;
-    if (Math.abs(dx) < 40) return;
+    if (scroller.hasPointerCapture(e.pointerId)) scroller.releasePointerCapture(e.pointerId);
+    track.classList.remove("is-dragging");
+    if (!dragging || e.type === "pointercancel") {
+      if (dragging) layout();
+      dragging = false;
+      return;
+    }
+    dragging = false;
+    if (Math.abs(dx) < DRAG_SWIPE) {
+      layout(); // geste trop court : retour sur la carte courante
+      return;
+    }
     moved = true;
-    go(current + (dx < 0 ? 1 : -1));
+    blockNextClick(scroller);
+    const steps = Math.max(1, Math.round(Math.abs(dx) / (cardStep() || 1)));
+    go(current + (dx < 0 ? steps : -steps));
     setTimeout(() => (moved = false), 0);
-  });
+  };
+  scroller.addEventListener("pointerup", release);
+  scroller.addEventListener("pointercancel", release);
 
   let timer = null;
   window.addEventListener("resize", () => {

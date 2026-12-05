@@ -32,6 +32,7 @@ import { initTextReveal } from "./animations/text-reveal.js";
 import { initHeroIntro } from "./animations/hero-intro.js";
 import { initReveal } from "./animations/reveal.js";
 import { initParallax } from "./animations/parallax.js";
+import { initOfficeMaps } from "./animations/office-map.js";
 import { initMissionHub } from "./sections/mission-hub.js";
 import { initHeaderTheme } from "./components/header-theme.js";
 import { initHeaderAway } from "./components/header-away.js";
@@ -87,6 +88,7 @@ onReady(() => {
   initTextReveal();
   initReveal();
   initParallax();
+  initOfficeMaps();
 
   // Données structurées (lit le contenu final, FAQ comprises)
   initSchema();
