@@ -84,6 +84,11 @@ $ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 }
 
+// Carte sans liste (page d'un bureau) : repères non cliquables.
+[data-office-map].is-static [data-office-pin] {
+  cursor: default;
+}
+
 @media (prefers-reduced-motion: reduce) {
   [data-office-pin].is-current > :first-child::after {
     animation: none;
