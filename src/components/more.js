@@ -3,6 +3,7 @@
 // STRUCTURE (attributs à poser dans Webflow) :
 //   Équipe :   grille [data-equipe-grid] + bouton [data-equipe-more]
 //   Clients :  liste [data-clients-cases-list] + bouton [data-clients-more]
+//   Blog :     liste CMS [data-blog-list] (SANS pagination Webflow) + bouton [data-blog-more]
 //   Générique : bouton [data-more="#id-de-la-grille"]
 // OPTIONS (sur la grille) :
 //   data-equipe-step / data-more-step="9"             éléments par palier
@@ -16,6 +17,7 @@ import { BREAKPOINTS, maxWidthQuery } from "../utils/env.js";
 const SETUPS = [
   { button: "[data-equipe-more]", grid: "[data-equipe-grid]", step: 25, stepMobile: 8 },
   { button: "[data-clients-more]", grid: "[data-clients-cases-list]", step: 9, stepMobile: 6 },
+  { button: "[data-blog-more]", grid: "[data-blog-list]", step: 9, stepMobile: 6 },
 ];
 
 function setupMore(button, grid, defaults) {
