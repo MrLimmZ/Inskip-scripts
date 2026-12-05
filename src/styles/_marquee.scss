@@ -8,3 +8,27 @@
     will-change: transform;
   }
 }
+
+// Bords fondus (data-marquee-fade) : un masque efface le contenu vers les bords,
+// le fond de la section apparaît à travers (dégradé, image, clair ou sombre).
+.is-marquee-fade {
+  --marquee-fade-w: var(--marquee-fade, 188px);
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 var(--marquee-fade-w),
+    #000 calc(100% - var(--marquee-fade-w)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 var(--marquee-fade-w),
+    #000 calc(100% - var(--marquee-fade-w)),
+    transparent 100%
+  );
+
+  @media screen and (max-width: 767px) {
+    --marquee-fade-w: var(--marquee-fade, 50px);
+  }
+}

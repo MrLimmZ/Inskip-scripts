@@ -95,15 +95,22 @@ html.is-member-open {
   }
 }
 
+// Zone qui défile : l'en-tête part avec le contenu, le pied reste en bas.
+.member-panel-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 // En-tête : portrait, dégradés de lisibilité, rôle et nom en bas à droite.
 .member-panel-head {
   position: relative;
-  flex: none;
   height: 264px;
   padding: 24px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: flex-end;
   overflow: hidden;
   background: linear-gradient(160deg, #0b0636 0%, #0a0a4a 55%, #0b2a86 100%);
@@ -153,9 +160,12 @@ html.is-member-open {
   mask-image: none;
 }
 
+// Bouton fermer : hors de la zone qui défile, toujours en haut à droite.
 .member-panel-close {
-  position: relative;
-  z-index: 1;
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  z-index: 2;
   width: 36px;
   height: 36px;
   display: flex;
@@ -163,13 +173,16 @@ html.is-member-open {
   justify-content: center;
   border: 0;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.12);
+  // Fond sombre flouté : lisible sur le portrait comme sur le texte blanc après défilement.
+  background: rgba(0, 0, 46, 0.35);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   color: #fff;
   cursor: pointer;
   transition: background-color 0.25s ease;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.22);
+    background: rgba(0, 0, 46, 0.55);
   }
 }
 
@@ -202,11 +215,8 @@ html.is-member-open {
   color: #fff;
 }
 
-// Contenu défilant.
+// Contenu (défile avec l'en-tête dans .member-panel-scroll).
 .member-panel-body {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
   padding: 32px;
   display: flex;
   flex-direction: column;

@@ -114,6 +114,30 @@ $office-pins: (
   }
 }
 
+// Photo d'une ligne de bureau : se dévoile de bas en haut au survol, avec un léger
+// dézoom. L'opacité 0 / 1 vient de Webflow (.office-row-photo et son combo .is-current).
+$office-photo-radius: var(--_espacements---radius-lg, 12px);
+
+[data-office-photo] {
+  clip-path: inset(100% 0 0 0 round $office-photo-radius);
+  transform: scale(1.08);
+  // Sortie : rapide et discrète.
+  transition:
+    opacity 0.3s ease,
+    clip-path 0.4s ease,
+    transform 0.4s ease;
+
+  &.is-current {
+    clip-path: inset(0 0 0 0 round $office-photo-radius);
+    transform: none;
+    // Entrée : le volet monte, l'image se pose.
+    transition:
+      opacity 0.2s ease,
+      clip-path 0.7s $ease-out,
+      transform 1s $ease-out;
+  }
+}
+
 // Carte sans liste (page d'un bureau) : repères non cliquables.
 [data-office-map].is-static [data-office-pin] {
   cursor: default;
@@ -122,5 +146,12 @@ $office-pins: (
 @media (prefers-reduced-motion: reduce) {
   [data-office-pin].is-current > :first-child::after {
     animation: none;
+  }
+
+  [data-office-photo],
+  [data-office-photo].is-current {
+    clip-path: none;
+    transform: none;
+    transition: opacity 0.2s ease;
   }
 }

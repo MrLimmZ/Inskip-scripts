@@ -33,6 +33,8 @@ const DICT = {
     "member.prev": "Membre précédent : {name}",
     "member.next": "Membre suivant : {name}",
     "member.linkedin": "Profil LinkedIn de {name} (nouvel onglet)",
+    "jobs.count.one": "1 offre",
+    "jobs.count": "{n} offres",
   },
   en: {
     "menu.open": "Open menu",
@@ -54,6 +56,8 @@ const DICT = {
     "member.prev": "Previous member: {name}",
     "member.next": "Next member: {name}",
     "member.linkedin": "{name}'s LinkedIn profile (new tab)",
+    "jobs.count.one": "1 opening",
+    "jobs.count": "{n} openings",
   },
 };
 

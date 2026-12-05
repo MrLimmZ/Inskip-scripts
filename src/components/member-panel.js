@@ -101,17 +101,19 @@ function buildPanel() {
   panel.innerHTML = `
     <div class="member-panel-scrim" data-member-close></div>
     <div class="member-panel-dialog" role="dialog" aria-modal="true" aria-labelledby="member-panel-name" tabindex="-1">
-      <div class="member-panel-head">
-        <img class="member-panel-photo" alt="" />
-        <button type="button" class="member-panel-close" data-member-close aria-label="${t("member.close")}">${icon("close")}</button>
-        <div class="member-panel-id">
-          <p class="member-panel-role"></p>
-          <h2 class="member-panel-name" id="member-panel-name"></h2>
+      <button type="button" class="member-panel-close" data-member-close aria-label="${t("member.close")}">${icon("close")}</button>
+      <div class="member-panel-scroll" data-lenis-prevent>
+        <div class="member-panel-head">
+          <img class="member-panel-photo" alt="" />
+          <div class="member-panel-id">
+            <p class="member-panel-role"></p>
+            <h2 class="member-panel-name" id="member-panel-name"></h2>
+          </div>
         </div>
-      </div>
-      <div class="member-panel-body" data-lenis-prevent>
-        <div class="member-panel-tags"></div>
-        <div class="member-panel-sections" aria-live="polite"></div>
+        <div class="member-panel-body">
+          <div class="member-panel-tags"></div>
+          <div class="member-panel-sections" aria-live="polite"></div>
+        </div>
       </div>
       <div class="member-panel-foot">
         <button type="button" class="member-panel-nav" data-member-prev>${icon("prev")}<span></span></button>
@@ -141,7 +143,8 @@ export function initMemberPanel(root = document) {
     name: panel.querySelector(".member-panel-name"),
     tags: panel.querySelector(".member-panel-tags"),
     sections: panel.querySelector(".member-panel-sections"),
-    body: panel.querySelector(".member-panel-body"),
+    // Zone qui défile : en-tête (portrait, nom) + contenu ; fermer et pied restent fixes.
+    body: panel.querySelector(".member-panel-scroll"),
     linkedin: panel.querySelector(".member-panel-linkedin"),
     prev: panel.querySelector("[data-member-prev]"),
     next: panel.querySelector("[data-member-next]"),

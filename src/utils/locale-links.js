@@ -5,6 +5,8 @@
 // « /missions/data-ia »…) ne le sont pas et renverraient vers le français :
 // sur la version EN, ce module leur ajoute /en.
 //
+// Liens Welcome to the Jungle en /fr/ : passés en /en/ (page des offres en anglais).
+//
 // Ignorés : liens externes, ancres, liens déjà en /en, fichiers (/x.pdf),
 // sélecteur de langue ([data-lang-switch]) et liens marqués [data-lang-keep].
 
@@ -22,5 +24,9 @@ export function initLocaleLinks(root = document) {
     if (link.closest("[data-lang-switch], [data-lang-keep]")) return;
     if (/\.[a-z0-9]{2,5}(?:[?#]|$)/i.test(href)) return; // fichier
     link.setAttribute("href", href === "/" ? PREFIX : `${PREFIX}${href}`);
+  });
+
+  root.querySelectorAll('a[href*="welcometothejungle.com/fr/"]').forEach((link) => {
+    link.setAttribute("href", link.getAttribute("href").replace("welcometothejungle.com/fr/", "welcometothejungle.com/en/"));
   });
 }

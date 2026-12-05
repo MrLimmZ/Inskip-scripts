@@ -39,14 +39,16 @@ header[data-header].has-theme-switch {
   // couleur du texte).
   [data-mega-trigger] {
     position: relative;
-    padding: 8px 0 4px;
+    // Marges égales en haut et en bas : le texte reste centré comme les autres
+    // liens de la nav (avec 8px / 4px, il descendait de 2px).
+    padding: 6px 0;
 
     &::after {
       content: "";
       position: absolute;
       left: 0;
       right: 0;
-      bottom: 0;
+      bottom: 2px;
       height: 1px;
       background: var(--_thème---border-subtle);
       opacity: 0;

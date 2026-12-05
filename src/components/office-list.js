@@ -15,6 +15,8 @@
 //                               avant quand la carte n'a pas de liste (page d'un bureau)
 // ÉTAT : .is-current sur la ligne mise en avant et ses enfants (combos
 // .office-row.is-current, .office-row-photo.is-current…) et sur le repère lié.
+// [data-office-photo] posé par le JS sur la photo de chaque ligne : elle se dévoile
+// de bas en haut avec un léger dézoom quand la ligne devient courante.
 // .is-in sur la carte quand elle entre à l'écran (repères qui apparaissent).
 // .is-static sur une carte sans liste (repères non cliquables).
 // Avec une liste, la première ligne est mise en avant ; survol, focus clavier ou
@@ -121,6 +123,8 @@ export function initOfficeLists(root = document) {
 
     rows.forEach((row) => {
       linkRow(row);
+      // Photo de la ligne : apparition animée au survol (styles/_offices.scss).
+      row.querySelector("img")?.setAttribute("data-office-photo", "");
       row.addEventListener("pointerenter", () => setCurrent(row));
       row.addEventListener("focusin", () => setCurrent(row));
     });

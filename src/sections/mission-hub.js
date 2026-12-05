@@ -82,7 +82,28 @@ function el(tag, className, parent) {
   return node;
 }
 
-// Grand titre : copie du titre, la pastille photo remplace le retour à la ligne.
+// "rgb(a, b, c)" → [a, b, c]
+const parseRgb = (str) => (str.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number);
+const mixRgb = (a, b, t) => `rgb(${a.map((c, i) => Math.round(lerp(c, b[i], t))).join(",")})`;
+
+// Découpe le texte en mots (span inline-block, déplaçables un par un).
+function splitWords(node) {
+  const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+  const texts = [];
+  while (walker.nextNode()) texts.push(walker.currentNode);
+  texts.forEach((text) => {
+    const frag = document.createDocumentFragment();
+    text.textContent.split(/(\s+)/).forEach((part) => {
+      if (!part) return;
+      if (!part.trim()) frag.appendChild(document.createTextNode(part));
+      else el("span", "hub-word", frag).textContent = part;
+    });
+    text.replaceWith(frag);
+  });
+  return [...node.querySelectorAll(".hub-word")];
+}
+
+// Grand titre : copie du titre, pastille photo juste avant le retour à la ligne.
 function buildBigTitle(title, pastilleSrc) {
   const big = title.cloneNode(true);
   big.removeAttribute("id");
@@ -97,7 +118,9 @@ function buildBigTitle(title, pastilleSrc) {
     pastille.appendChild(img);
   }
   const br = big.querySelector("br");
-  if (br) br.replaceWith(" ", pastille, " ");
+  // Pastille en fin de 1re ligne : même découpage que le titre final, pour que le
+  // passage de l'un à l'autre soit un simple rétrécissement, sans mots qui se croisent.
+  if (br) br.before(" ", pastille);
   else big.appendChild(pastille);
   return { big, pastille };
 }
@@ -111,6 +134,8 @@ function setupHub(section) {
   const pastilleImg = section.querySelector("[data-hub-pastille]");
 
   // ---- Scène ----
+  // Marge basse normale de la section (lue avant .is-hub, qui la remet à 0).
+  const gap = parseFloat(getComputedStyle(section).paddingBottom) || 96;
   section.classList.add("is-hub");
   const stage = el("div", "hub-stage");
   const photos = photoSrcs.slice(0, 4).map((src) => {
@@ -126,10 +151,15 @@ function setupHub(section) {
   const inner = el("div", "hub-inner", card);
   const bigWrap = el("div", "hub-big", inner);
   bigWrap.setAttribute("aria-hidden", "true");
+  // Mots découpés avant la copie : le grand titre et le titre final ont les mêmes mots,
+  // dans le même ordre, pour que chaque mot rejoigne sa place (É4 → É5).
+  const finalWords = splitWords(title);
   const { big, pastille } = buildBigTitle(title, pastilleImg && (pastilleImg.currentSrc || pastilleImg.src));
+  const bigWords = [...big.querySelectorAll(".hub-word")];
   bigWrap.appendChild(big);
+  let ctaCopy = null;
   if (cta) {
-    const ctaCopy = cta.cloneNode(true);
+    ctaCopy = cta.cloneNode(true);
     ctaCopy.setAttribute("tabindex", "-1");
     bigWrap.appendChild(ctaCopy);
   }
@@ -141,12 +171,45 @@ function setupHub(section) {
   const rest = [...content.children].filter((child) => !child.contains(title));
 
   let extra = 0; // contenu final plus haut que l'écran : place ajoutée sous la scène
+  let morph = null; // trajets mot à mot du grand titre vers le titre final (mesurés une fois)
   function measure() {
     const H = window.innerHeight;
     const L = window.innerWidth < 768 ? LAYOUTS.mobile : LAYOUTS.desktop;
-    extra = Math.max(0, L.padTop + content.offsetHeight + 48 - H);
-    section.style.height = `${H * (1 + SCROLL_VH) + extra}px`;
+    extra = Math.max(0, L.padTop + content.offsetHeight - H);
+    // La place du contenu qui dépasse de l'écran va dans la marge basse, pas dans la
+    // zone de la scène : la scène se décroche toujours au même endroit, même quand un
+    // onglet plus haut ou plus court change la hauteur du bloc (pas de saut de scroll),
+    // et le bloc garde la marge normale de la section avant la suivante.
+    const bottom = extra + gap;
+    section.style.paddingBottom = `${bottom}px`;
+    section.style.height = `${H * (1 + SCROLL_VH) + bottom}px`;
     stage.style.setProperty("--hub-extra", `${extra}px`);
+    morph = null;
+  }
+
+  // Centre et taille de chaque mot, au repos, dans les deux titres. Mesuré quand la carte
+  // est plein écran (taille du grand titre fixe), transformations retirées le temps de lire.
+  function measureMorph() {
+    bigWrap.style.transform = "none";
+    title.style.transform = "none";
+    [...bigWords, ...finalWords].forEach((w) => (w.style.transform = "none"));
+    const center = (w) => {
+      const b = w.getBoundingClientRect();
+      return [b.left + b.width / 2, b.top + b.height / 2, b.height];
+    };
+    // Rapport des tailles de police (la hauteur des mots dépend de l'interligne).
+    const sc = parseFloat(getComputedStyle(title).fontSize) / parseFloat(getComputedStyle(big).fontSize);
+    morph = bigWords.map((w, i) => {
+      const from = center(w);
+      const to = center(finalWords[i] || w);
+      return {
+        dx: to[0] - from[0],
+        dy: to[1] - from[1],
+        sc,
+        color: parseRgb(getComputedStyle(finalWords[i] || title).color),
+      };
+    });
+    title.style.transform = "";
   }
 
   function frame() {
@@ -195,12 +258,11 @@ function setupHub(section) {
     // Grand titre : grossit pendant l'ouverture, la pastille s'ouvre à la fin.
     const k = W < 768 ? 1 : Math.min(1, W / 1440);
     const fs = lerp(L.fs.start * k * Math.min(1, s), L.fs.big * k, tOpen);
-    const finFs = parseFloat(getComputedStyle(title).fontSize) || 52;
     Object.assign(big.style, {
       fontSize: `${fs}px`,
       lineHeight: fs > 70 ? "0.96" : "1.08",
       letterSpacing: `${-fs / 24}px`,
-      maxWidth: `${Math.min(1120, r[2] - 2 * L.cardPad)}px`,
+      maxWidth: `${Math.min(1280, r[2] - 2 * L.cardPad)}px`,
       color: mixWhiteToNavy(tLight),
     });
     const tPast = clamp((tOpen - 0.55) / 0.45);
@@ -216,17 +278,36 @@ function setupHub(section) {
     // Nuit → jour.
     day.style.opacity = tLight;
 
-    // É4 → É5 : le grand titre (centré) glisse et rétrécit jusqu'au titre final.
+    // É4 → É5 : chaque mot du grand titre glisse et rétrécit jusqu'à sa place dans le
+    // titre final, en prenant sa couleur (mots d'accent en bleu) ; la pastille se referme.
+    // Arrivés, les mots se superposent exactement au vrai titre, qui prend le relais.
     const bh = bigWrap.offsetHeight;
     bigWrap.style.top = `${(r[3] - bh) / 2}px`;
-    const bigC = r[3] / 2;
-    const finC = content.offsetTop + title.offsetTop + title.offsetHeight / 2;
-    const dyT = finC - bigC;
-    const sc = finFs / fs;
-    bigWrap.style.transform = `translateY(${dyT * tTabs}px) scale(${lerp(1, sc, tTabs)})`;
-    bigWrap.style.opacity = 1 - ease(clamp(tTabs / 0.45));
-    title.style.transform = `translateY(${-dyT * (1 - tTabs)}px) scale(${lerp(1 / sc, 1, tTabs)})`;
-    title.style.opacity = ease(clamp((tTabs - 0.4) / 0.5));
+    const bigColor = parseRgb(mixWhiteToNavy(tLight));
+    if (tTabs > 0 && !morph) measureMorph();
+    bigWords.forEach((w, i) => {
+      const m = morph && morph[i];
+      if (!m || tTabs <= 0) {
+        w.style.transform = "";
+        w.style.color = "";
+        return;
+      }
+      const t = clamp(tTabs / 0.94); // déjà adouci par seg()
+      w.style.transform = `translate(${m.dx * t}px, ${m.dy * t}px) scale(${lerp(1, m.sc, t)})`;
+      w.style.color = mixRgb(bigColor, m.color, t);
+    });
+    bigWrap.style.transform = "";
+    const tPastOut = clamp(tTabs / 0.4);
+    pastille.style.opacity = tPast * (1 - tPastOut);
+    pastille.style.transform = `translateY(-0.06em) scale(${1 - 0.5 * tPastOut})`;
+    if (ctaCopy) {
+      ctaCopy.style.opacity = 1 - clamp(tTabs / 0.3);
+      ctaCopy.style.transform = `translateY(${lerp(0, 24, clamp(tTabs / 0.3))}px)`;
+    }
+    const swap = clamp((tTabs - 0.94) / 0.06);
+    bigWrap.style.opacity = 1 - swap;
+    title.style.transform = "";
+    title.style.opacity = swap;
     const tm = ease(clamp((tTabs - 0.5) / 0.5));
     rest.forEach((child) => {
       child.style.opacity = tm;
@@ -242,6 +323,8 @@ function setupHub(section) {
 
   measure();
   window.addEventListener("resize", measure);
+  // Police chargée après coup : les mots changent de largeur, trajets à remesurer.
+  document.fonts?.ready.then(measure);
   if (typeof ResizeObserver !== "undefined") new ResizeObserver(measure).observe(content);
   onScrollFrame(frame);
 }

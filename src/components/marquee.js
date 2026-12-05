@@ -9,8 +9,10 @@
 // OPTIONS :
 //   data-marquee-reverse           sens inverse (sur le conteneur ou la rangée)
 //   data-marquee-speed="40"        vitesse en px/s
-//   data-marquee-pause             pause au survol (logos clients ; pas les chiffres,
-//                                  comme le prototype)
+//   data-marquee-fade              bords fondus : les logos s'effacent vers les bords
+//                                  (masque CSS, prend la couleur du fond quel qu'il soit).
+//                                  Valeur facultative : largeur en px (défaut 188, 50 en mobile).
+// Pas de pause au survol (le défilement continue toujours).
 // Pas d'animation si prefers-reduced-motion (la rangée reste fixe).
 
 import { prefersReducedMotion } from "../utils/motion.js";
@@ -18,6 +20,15 @@ import { prefersReducedMotion } from "../utils/motion.js";
 function setupMarquee(wrap) {
   const track = wrap.querySelector("[data-marquee-track]");
   if (!track || !track.children.length) return;
+
+  // Bords fondus sur la fenêtre de la bande (parent de la rangée), même sans animation.
+  if (wrap.hasAttribute("data-marquee-fade")) {
+    const viewport = track.parentElement;
+    viewport.classList.add("is-marquee-fade");
+    const width = parseFloat(wrap.getAttribute("data-marquee-fade"));
+    if (width > 0) viewport.style.setProperty("--marquee-fade", `${width}px`);
+  }
+
   if (prefersReducedMotion()) return;
 
   const reverse = wrap.hasAttribute("data-marquee-reverse") || track.hasAttribute("data-marquee-reverse");
@@ -54,11 +65,6 @@ function setupMarquee(wrap) {
   }
 
   build();
-
-  if (wrap.hasAttribute("data-marquee-pause")) {
-    wrap.addEventListener("pointerenter", () => animation && animation.pause());
-    wrap.addEventListener("pointerleave", () => animation && animation.play());
-  }
 
   if (typeof IntersectionObserver !== "undefined") {
     new IntersectionObserver(([entry]) => {
