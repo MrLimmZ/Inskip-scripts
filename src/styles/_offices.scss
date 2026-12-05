@@ -116,7 +116,7 @@ $office-pins: (
 
 // Photo d'une ligne de bureau : se dévoile de bas en haut au survol, avec un léger
 // dézoom. L'opacité 0 / 1 vient de Webflow (.office-row-photo et son combo .is-current).
-$office-photo-radius: var(--_espacements---radius-lg, 12px);
+$office-photo-radius: var(--_espacements---radius-md, 6px);
 
 [data-office-photo] {
   clip-path: inset(100% 0 0 0 round $office-photo-radius);

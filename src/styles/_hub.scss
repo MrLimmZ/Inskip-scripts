@@ -12,7 +12,11 @@
   box-sizing: border-box; // hauteur posée par le JS, marge basse comprise
   padding-top: 0;
   padding-bottom: 0; // remplacée par le JS (contenu qui dépasse + marge normale)
-  overflow: visible;
+  // Les photos sortent de l'écran à la fin de l'animation : on coupe sur les côtés
+  // (sinon la page défile en largeur). « clip » et non « hidden » : la scène
+  // reste collante (sticky).
+  overflow-x: clip;
+  overflow-y: visible;
 
   // Le bloc final reprend sa place dans la carte : plus de marges de section.
   > .hub-stage {

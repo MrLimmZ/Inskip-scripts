@@ -16,6 +16,7 @@
 // ÉTAT : .is-open sur [data-member-panel] ; html.is-member-open pendant l'ouverture ;
 // .has-visual sur le panneau quand le visuel large est affiché.
 // L'adresse prend ?membre=<slug> : une fiche s'ouvre directement depuis un lien.
+// Défilement fluide (Lenis) dans le panneau si le site utilise Lenis.
 
 import { t } from "../utils/i18n.js";
 import { getLenis } from "../core/core.js";
@@ -154,6 +155,36 @@ export function initMemberPanel(root = document) {
   let opener = null; // élément à refocaliser à la fermeture
   let closeTimer = null;
 
+  // Défilement fluide dans le panneau : un second Lenis, propre à la zone qui défile,
+  // seulement si le site utilise déjà Lenis (le Lenis de la page est arrêté pendant
+  // l'ouverture). Il tourne image par image tant que le panneau est ouvert.
+  let panelLenis = null;
+  let lenisFrame = 0;
+
+  function startPanelLenis() {
+    if (!getLenis() || typeof window.Lenis === "undefined" || prefersReducedMotion()) return;
+    if (!panelLenis) {
+      panelLenis = new window.Lenis({
+        wrapper: el.body,
+        content: el.body.querySelector(".member-panel-body"),
+        lerp: 0.09,
+        smoothWheel: true,
+      });
+    }
+    panelLenis.resize();
+    cancelAnimationFrame(lenisFrame);
+    const loop = (time) => {
+      panelLenis.raf(time);
+      lenisFrame = requestAnimationFrame(loop);
+    };
+    lenisFrame = requestAnimationFrame(loop);
+  }
+
+  function stopPanelLenis() {
+    cancelAnimationFrame(lenisFrame);
+    panelLenis?.reset();
+  }
+
   // Cartes visibles (filtre par bureau appliqué), dans l'ordre de la grille.
   const visibleCards = () => cards().filter((c) => !c.closest(".is-filtered-out"));
 
@@ -207,6 +238,7 @@ export function initMemberPanel(root = document) {
     panel.classList.toggle("has-visual", Boolean(data.visual));
     renderSections(data);
     el.body.scrollTop = 0;
+    panelLenis?.reset(); // repart du haut, sans fin d'élan de la fiche précédente
     if (data.linkedin) {
       el.linkedin.href = data.linkedin;
       el.linkedin.setAttribute("aria-label", t("member.linkedin", { name: base.name }));
@@ -232,6 +264,7 @@ export function initMemberPanel(root = document) {
     requestAnimationFrame(() => requestAnimationFrame(() => panel.classList.add("is-open")));
     document.documentElement.classList.add("is-member-open");
     getLenis()?.stop();
+    startPanelLenis();
     dialog.focus({ preventScroll: true });
   }
 
@@ -241,6 +274,7 @@ export function initMemberPanel(root = document) {
     panel.classList.remove("is-open");
     document.documentElement.classList.remove("is-member-open");
     getLenis()?.start();
+    stopPanelLenis();
     const url = new URL(window.location.href);
     url.searchParams.delete(PARAM);
     history.replaceState(history.state, "", url);
