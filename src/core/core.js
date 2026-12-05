@@ -1,4 +1,5 @@
-// src/core/core.js — démarrage global : scroll fluide (Lenis, optionnel) + ancres.
+// src/core/core.js — démarrage global : scroll fluide (Lenis, optionnel), retour en haut
+// au rechargement, ancres.
 import { requestScrollRefresh } from "../utils/scroll-refresh.js";
 import { prefersReducedMotion } from "../utils/motion.js";
 
@@ -146,7 +147,24 @@ export function getLenis() {
   return lenisInstance;
 }
 
+// Rechargement de la page (F5) : on repart du haut au lieu de garder le scroll.
+// Pas avec un #hash (initAnchors s'en charge) ; retour arrière / avant inchangés.
+function initReloadTop() {
+  const nav = performance.getEntriesByType?.("navigation")[0];
+  if (nav?.type !== "reload" || window.location.hash) return;
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  const toTop = () => {
+    window.scrollTo(0, 0);
+    lenisInstance?.scrollTo(0, { immediate: true, force: true });
+  };
+  toTop();
+  // Le navigateur peut encore restaurer l'ancienne position à la fin du chargement.
+  if (document.readyState === "complete") requestAnimationFrame(toTop);
+  else window.addEventListener("load", () => requestAnimationFrame(toTop), { once: true });
+}
+
 export function initCore() {
   initLenis();
+  initReloadTop();
   initAnchors();
 }

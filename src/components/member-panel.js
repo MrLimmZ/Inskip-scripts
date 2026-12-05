@@ -226,6 +226,13 @@ export function initMemberPanel(root = document) {
     );
   }
 
+  // Fiche suivante ou réouverture : la lecture repart du haut, sans fin d'élan.
+  function scrollPanelTop() {
+    el.body.scrollTop = 0;
+    panelLenis?.scrollTo(0, { immediate: true, force: true });
+    panelLenis?.reset();
+  }
+
   function show(card) {
     current = card;
     const base = cardData(card);
@@ -237,8 +244,7 @@ export function initMemberPanel(root = document) {
     el.photo.alt = "";
     panel.classList.toggle("has-visual", Boolean(data.visual));
     renderSections(data);
-    el.body.scrollTop = 0;
-    panelLenis?.reset(); // repart du haut, sans fin d'élan de la fiche précédente
+    scrollPanelTop();
     if (data.linkedin) {
       el.linkedin.href = data.linkedin;
       el.linkedin.setAttribute("aria-label", t("member.linkedin", { name: base.name }));
@@ -260,6 +266,8 @@ export function initMemberPanel(root = document) {
     opener = trigger;
     show(card);
     panel.hidden = false;
+    // Panneau masqué pendant show() : le navigateur ignore le retour en haut, on le refait.
+    scrollPanelTop();
     // Laisse le navigateur poser l'état fermé avant d'animer l'ouverture.
     requestAnimationFrame(() => requestAnimationFrame(() => panel.classList.add("is-open")));
     document.documentElement.classList.add("is-member-open");

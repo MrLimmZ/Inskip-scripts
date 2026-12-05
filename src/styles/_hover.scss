@@ -90,20 +90,27 @@ footer nav ul {
   }
 }
 
-// Carte projet (études de cas) : la photo de fond zoome doucement au survol,
-// comme les cartes de l'équipe. La carte masque déjà ce qui dépasse.
-[data-clients-case] > img {
+// Cartes à photo de fond (études de cas, offres, ressources…) : la photo zoome
+// doucement au survol de la carte, comme les cartes de l'équipe. La carte masque
+// déjà ce qui dépasse.
+// À poser dans Webflow : data-hover-zoom sur l'image, ou sur son bloc, enfant direct de la carte.
+[data-clients-case] > img,
+[data-hover-zoom] {
   transition: transform 0.6s $ease-out;
 }
 
 [data-clients-case]:hover > img,
-[data-clients-case]:focus-within > img {
+[data-clients-case]:focus-within > img,
+:hover > [data-hover-zoom],
+:focus-within > [data-hover-zoom] {
   transform: scale(1.04);
 }
 
 @media (prefers-reduced-motion: reduce) {
   [data-clients-case]:hover > img,
-  [data-clients-case]:focus-within > img {
+  [data-clients-case]:focus-within > img,
+  :hover > [data-hover-zoom],
+  :focus-within > [data-hover-zoom] {
     transform: none;
   }
 

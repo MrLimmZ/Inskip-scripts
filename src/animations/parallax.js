@@ -22,7 +22,8 @@ export function initParallax(root = document) {
       if (host.bottom < -200 || host.top > vh + 200) return;
       const speed = parseFloat(el.getAttribute("data-parallax")) || 0;
       const d = el.hasAttribute("data-parallax-top") ? -window.scrollY : host.top + host.height / 2 - vh / 2;
-      el.style.transform = `translate3d(0, ${(-d * speed).toFixed(1)}px, 0)`;
+      // « translate » s'ajoute au transform posé dans Webflow (centrage…) sans l'écraser.
+      el.style.translate = `0 ${(-d * speed).toFixed(1)}px`;
     });
   });
 }
