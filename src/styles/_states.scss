@@ -8,6 +8,27 @@
   display: none !important;
 }
 
+// Éléments ajoutés par « Afficher plus » (more.js) : fondu + montée, en cascade,
+// dans l'esprit des apparitions du site (_motion.scss). Animation (et pas
+// transition) avec remplissage « backwards » : elle ne bloque pas les survols.
+@keyframes more-in {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+
+.is-more-in {
+  animation: more-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(var(--more-i, 0) * 0.06s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-more-in {
+    animation: none;
+  }
+}
+
 // Menu déroulant d'un filtre ouvert (src/components/filters.js)
 [data-filter-panel].is-open {
   display: block !important;

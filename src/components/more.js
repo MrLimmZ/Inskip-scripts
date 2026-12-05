@@ -10,9 +10,13 @@
 //   data-equipe-step-mobile / data-more-step-mobile   palier sous 768 px
 // ÉTAT : .is-more-hidden sur les éléments en attente, .is-hidden sur le bouton
 // quand tout est affiché. Se recalcule après un filtre (événement "inskip:filtered").
+// Au clic, les nouveaux éléments apparaissent en cascade (.is-more-in, rang dans
+// --more-i ; styles dans _states.scss). Rien si prefers-reduced-motion.
 
 import { topLevelItems } from "../utils/state.js";
 import { BREAKPOINTS, maxWidthQuery } from "../utils/env.js";
+import { prefersReducedMotion } from "../utils/motion.js";
+import { requestScrollRefresh } from "../utils/scroll-refresh.js";
 
 const SETUPS = [
   { button: "[data-equipe-more]", grid: "[data-equipe-grid]", step: 25, stepMobile: 8 },
@@ -37,15 +41,36 @@ function setupMore(button, grid, defaults) {
     button.classList.toggle("is-hidden", units.length <= shown);
   }
 
+  // Apparition en cascade des éléments qui viennent d'être affichés.
+  function animateIn(items) {
+    if (prefersReducedMotion()) return;
+    items.forEach((item, i) => {
+      item.style.setProperty("--more-i", Math.min(i, 11));
+      item.classList.remove("is-more-in");
+      void item.offsetWidth; // relance l'animation si l'élément l'avait déjà jouée
+      item.classList.add("is-more-in");
+      const done = (e) => {
+        if (e.target !== item) return; // animation d'un enfant : on ignore
+        item.classList.remove("is-more-in");
+        item.removeEventListener("animationend", done);
+      };
+      item.addEventListener("animationend", done);
+    });
+  }
+
   button.addEventListener("click", (e) => {
     e.preventDefault();
+    const before = topLevelItems(grid).filter((u) => u.classList.contains("is-more-hidden"));
     shown += step();
     render();
+    animateIn(before.filter((u) => !u.classList.contains("is-more-hidden")));
+    requestScrollRefresh();
   });
   document.addEventListener("inskip:filtered", (e) => {
     if (!e.target.contains(grid)) return;
     shown = step();
     render();
+    requestScrollRefresh();
   });
   render();
 }
